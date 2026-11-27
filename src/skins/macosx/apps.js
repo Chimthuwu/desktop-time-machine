@@ -352,6 +352,32 @@
     });
   }
 
+  // While a tool runs, the Terminal window covers the whole screen, above the
+  // menu bar and the Dock. The previous size and stacking are saved and restored.
+  function enterPtyFullscreen(entry) {
+    const win = entry.win;
+    if (!win || entry.ptySaved) return;
+    const menubar = document.getElementById('menubar');
+    const menuH = menubar ? menubar.offsetHeight : 24;
+    entry.ptySaved = { style: { left: win.style.left, top: win.style.top, width: win.style.width, height: win.style.height, zIndex: win.style.zIndex }, maximized: entry.maximized, classes: win.className };
+    entry.maximized = true;
+    win.classList.add('pty-fullscreen');
+    win.style.left = '0px';
+    win.style.top = (-menuH) + 'px';
+    win.style.width = innerWidth + 'px';
+    win.style.height = (innerHeight + menuH) + 'px';
+    win.style.zIndex = '9700';
+  }
+
+  function leavePtyFullscreen(entry) {
+    const saved = entry.ptySaved;
+    if (!saved || !entry.win) return;
+    entry.win.classList.remove('pty-fullscreen');
+    Object.assign(entry.win.style, saved.style);
+    entry.maximized = saved.maximized;
+    entry.ptySaved = null;
+  }
+
   // Runs a tool inside this Terminal window. Falls back to a separate console
   // window when the embedded terminal is not available in this host.
   async function startToolInTerminal(entry, tool, cwd, output) {
@@ -404,6 +430,7 @@
     }
 
     const id = started.id;
+    enterPtyFullscreen(entry);
     let resizeObserver = null;
     const finish = (code) => {
       ptyViews.delete(id);
@@ -411,6 +438,7 @@
       term.dispose();
       host.remove();
       wrap.style.display = '';
+      leavePtyFullscreen(entry);
       line('[' + tool + ' ended' + (code === undefined || code === null ? '' : ', exit code ' + code) + ']', 't-dim');
       output.scrollTop = output.scrollHeight;
       const input = entry.body.querySelector('.t-input');
@@ -448,7 +476,8 @@
       output.appendChild(line);
       const result = document.createElement('div');
       result.className = 't-line';
-      const [verb, ...args] = command.split(/\s+/);
+      const [rawVerb, ...args] = command.split(/\s+/);
+      const verb = rawVerb.toLowerCase();
       const arg = args.join(' ');
       const joinPath = (base, name) => {
         if (/^([a-zA-Z]:|\/|\\)/.test(name)) return name;
@@ -630,6 +659,7 @@
         DTM.system.ptyKill(id).catch(() => {});
         view.term.dispose();
         ptyViews.delete(id);
+        leavePtyFullscreen(entry);
       }
     },
     menus: { Shell: [{ label: 'New Window', shortcut: '⌘N', action: () => window.openApp('terminal') }, { label: 'Close Window', shortcut: '⌘W', action: () => window.closeActiveWindow() }] }

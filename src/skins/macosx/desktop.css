@@ -196,6 +196,8 @@ html, body {
   overflow: hidden;
 }
 .window.active { box-shadow: 0 14px 42px rgba(0,0,0,.52), 0 0 0 1px rgba(0,0,0,.22); }
+/* A running tool session covers the whole screen, including menu bar and Dock. */
+.window.pty-fullscreen { border-radius: 0; box-shadow: none; }
 
 .titlebar {
   position: relative;
