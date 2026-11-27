@@ -23,7 +23,8 @@
     "test:media": "node test/run-electron.js test/media-player.js",
     "test:a11y": "node test/run-electron.js test/accessibility.js",
     "test:shell-listeners": "node test/run-electron.js test/shell-listeners.js",
-    "test:browser-timers": "node test/run-electron.js test/browser-timers.js"
+    "test:browser-timers": "node test/run-electron.js test/browser-timers.js",
+    "test:terminal-pty": "node test/run-electron.js test/terminal-pty.js"
   },
   "keywords": [
     "retro",
@@ -37,5 +38,10 @@
   "license": "MIT",
   "devDependencies": {
     "electron": "^45.3.1"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.10.0",
+    "@xterm/xterm": "^5.5.0",
+    "node-pty": "^1.1.0"
   }
 }

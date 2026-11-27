@@ -84,6 +84,7 @@ const {
 } = require('./system-integration');
 const fsService = require('./filesystem-service');
 const desktopIntegration = require('./desktop-integration');
+const terminalPty = require('./terminal-pty');
 const desktopLayout = require('./desktop-layout');
 const { getMainWindow, toggleFullScreen } = require('./window-manager');
 
@@ -570,6 +571,33 @@ function registerIpcHandlers() {
   handle('dtm:open-terminal', async (_event, dirPath) => {
     assertPathArg(dirPath, 'dirPath');
     return desktopIntegration.openTerminal(dirPath);
+  });
+
+  handle('dtm:terminal-launch-tool', async (_event, toolId, dirPath) => {
+    if (typeof toolId !== 'string' || toolId.length > 32) throw new Error('Invalid argument: toolId');
+    if (dirPath !== undefined && dirPath !== null) assertPathArg(dirPath, 'dirPath');
+    return desktopIntegration.launchTool(toolId, dirPath || undefined);
+  });
+
+  handle('dtm:pty-start', async (event, toolId, dirPath, cols, rows) => {
+    if (typeof toolId !== 'string' || toolId.length > 32) throw new Error('Invalid argument: toolId');
+    assertPathArg(dirPath, 'dirPath');
+    return terminalPty.startToolSession({ toolId, dirPath: dirPath || undefined, cols, rows, sender: event.sender, isSafePath });
+  });
+
+  handle('dtm:pty-write', async (event, id, data) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid session id');
+    return terminalPty.writeSession(id, event.sender, data);
+  });
+
+  handle('dtm:pty-resize', async (event, id, cols, rows) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid session id');
+    return terminalPty.resizeSession(id, event.sender, cols, rows);
+  });
+
+  handle('dtm:pty-kill', async (event, id) => {
+    if (typeof id !== 'string' || id.length > 64) throw new Error('Invalid session id');
+    return terminalPty.killSession(id, event.sender);
   });
 
   handle('dtm:terminal-run', async (_event, command, cwd) => {

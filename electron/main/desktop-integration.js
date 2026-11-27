@@ -942,6 +942,39 @@ async function openTerminal(dirPath) {
   return { success: true, path: resolved, terminal: 'powershell' };
 }
 
+// Fixed allowlist of CLI tools the skin Terminal may start. The renderer only
+// sends a key; the command text here is constant, so no renderer-supplied text
+// ever reaches a shell. Each tool opens in its own PowerShell console window.
+const LAUNCHABLE_TOOLS = Object.freeze({
+  claude: 'claude',
+  hermes: 'hermes'
+});
+
+async function launchTool(toolId, dirPath) {
+  if (typeof toolId !== 'string' || !Object.prototype.hasOwnProperty.call(LAUNCHABLE_TOOLS, toolId)) {
+    throw new Error('Unknown tool: ' + String(toolId));
+  }
+  if (process.platform !== 'win32') throw new Error('Tool launch is only supported on Windows');
+  const resolved = path.resolve(dirPath || os.homedir());
+  if (!isSafePath(resolved)) throw new Error('Access denied: terminal path outside permitted boundaries');
+  let stat;
+  try { stat = await fsp.stat(resolved); } catch { throw new Error('Folder not found: ' + resolved); }
+  if (!stat.isDirectory()) throw new Error('Terminal path is not a folder');
+
+  const env = { ...process.env, DTM_TERM_CWD: resolved };
+  const options = { cwd: resolved, env, detached: true, stdio: 'ignore', windowsHide: false };
+  const systemRoot = process.env.SystemRoot || 'C:\\Windows';
+  const comspec = process.env.ComSpec || path.join(systemRoot, 'System32', 'cmd.exe');
+  // The command string is built only from the constant allowlist value above.
+  const script = `Set-Location -LiteralPath $env:DTM_TERM_CWD; & ${LAUNCHABLE_TOOLS[toolId]}`;
+  const child = spawn(comspec, [
+    '/c', 'start', '', 'powershell.exe', '-NoExit', '-Command', script
+  ], options);
+  child.on('error', () => {});
+  child.unref();
+  return { success: true, tool: toolId, path: resolved };
+}
+
 // The in-skin Command Prompt deliberately does NOT execute an arbitrary
 // renderer-supplied string in a host shell. A compromised skin or injected
 // script could otherwise run commands as the current Windows user. Only a
@@ -1191,5 +1224,6 @@ module.exports = {
   setSystemVolume,
   activateWindow,
   openTerminal,
+  launchTool,
   runTerminalCommand
 };

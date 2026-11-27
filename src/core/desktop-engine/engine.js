@@ -221,6 +221,20 @@ class DesktopEngine {
       openExternalUrl: (url) => this.preload.openExternalUrl(url),
       launchProgram: (program) => this.preload.launchProgram(program),
       openTerminal: (dirPath) => this.preload.openTerminal(dirPath),
+      ptyStart: (toolId, dirPath, cols, rows) => this.preload.ptyStart
+        ? this.preload.ptyStart(toolId, dirPath, cols, rows)
+        : Promise.reject(new Error('Terminal sessions are unavailable in this host')),
+      ptyWrite: (id, data) => this.preload.ptyWrite ? this.preload.ptyWrite(id, data) : Promise.resolve({ success: false }),
+      ptyResize: (id, cols, rows) => this.preload.ptyResize ? this.preload.ptyResize(id, cols, rows) : Promise.resolve({ success: false }),
+      ptyKill: (id) => this.preload.ptyKill ? this.preload.ptyKill(id) : Promise.resolve({ success: false }),
+      onPtyEvent: (callback) => {
+        if (!this.preload.on) return;
+        this.preload.on('dtm:pty-data', (id, data) => callback('data', id, data));
+        this.preload.on('dtm:pty-exit', (id, code) => callback('exit', id, code));
+      },
+      launchTool: (toolId, dirPath) => this.preload.launchTool
+        ? this.preload.launchTool(toolId, dirPath)
+        : Promise.resolve({ success: false, error: 'Tool launch is unavailable in this host' }),
       runTerminal: (command, cwd) => this.preload.runTerminal
         ? this.preload.runTerminal(command, cwd)
         : Promise.resolve({ stdout: '', stderr: 'Command Prompt is unavailable in this host', code: -1 }),

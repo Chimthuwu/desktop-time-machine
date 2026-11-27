@@ -19,6 +19,21 @@
   var activeId = null;
   var observers = [];
   var ids = new WeakMap();
+  var collectCount = 0;
+  var collectScheduled = false;
+
+  // Mutation bursts (a run of class/style toggles, several nodes added at
+  // once) used to run a full collect per observer callback. Coalesce them:
+  // one collect per task at most, via a short timeout and a dirty flag. The
+  // result shape is unchanged; direct collect() callers keep their timing.
+  function scheduleCollect() {
+    if (collectScheduled) return;
+    collectScheduled = true;
+    window.setTimeout(function () {
+      collectScheduled = false;
+      collect();
+    }, 0);
+  }
 
   function idFor(node) {
     var id = node.getAttribute('data-window-id');
@@ -39,6 +54,7 @@
   }
 
   function collect() {
+    collectCount++;
     var found = [];
     var docs = [];
     if (viewport && viewport.contentDocument) docs.push(viewport.contentDocument);
@@ -170,7 +186,7 @@
     if (!doc || !doc.body) return;
     observers.forEach(function (o) { try { o.disconnect(); } catch (e) {} });
     observers = [];
-    var observer = new MutationObserver(function () { collect(); });
+    var observer = new MutationObserver(function () { scheduleCollect(); });
     observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
     observers.push(observer);
     collect();
@@ -182,7 +198,7 @@
     });
   }
   if (layer && layer.ownerDocument) {
-    var shellObserver = new MutationObserver(function () { collect(); });
+    var shellObserver = new MutationObserver(function () { scheduleCollect(); });
     shellObserver.observe(layer, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
   }
 
@@ -202,6 +218,8 @@
 
   window.dtmWindows = {
     list: function () { return Array.from(windows.values()); },
-    refresh: collect
+    refresh: collect,
+    // Test probe: how many full collects have run (read-only).
+    collectCount: function () { return collectCount; }
   };
 })();

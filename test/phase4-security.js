@@ -109,6 +109,10 @@ app.whenReady().then(async () => {
     const marker = path.join(os.tmpdir(), 'dtm-phase4-terminal-marker-' + Date.now());
     const redirect = await desktopIntegration.runTerminalCommand(`echo pwned > ${marker}`, ROOT);
     assert('shell redirection rejected', redirect.code === 1 && !fs.existsSync(marker));
+    const badTool = await desktopIntegration.launchTool('cmd', ROOT).then(() => false, () => true);
+    assert('launchTool rejects tools outside the allowlist', badTool);
+    const badToolArg = await desktopIntegration.launchTool('claude; calc', ROOT).then(() => false, () => true);
+    assert('launchTool rejects injected tool names', badToolArg);
 
     // --- IPC sender authorization (real preload + real handler) ---
     const untrusted = new BrowserWindow({

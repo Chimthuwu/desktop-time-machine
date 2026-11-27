@@ -80,6 +80,11 @@ const dtmBridge = {
   setVolume: (level, muted) => ipcRenderer.invoke('dtm:system-volume-set', level, muted),
   openTerminal: (dirPath) => ipcRenderer.invoke('dtm:open-terminal', dirPath),
   runTerminal: (command, cwd) => ipcRenderer.invoke('dtm:terminal-run', command, cwd),
+  launchTool: (toolId, dirPath) => ipcRenderer.invoke('dtm:terminal-launch-tool', toolId, dirPath),
+  ptyStart: (toolId, dirPath, cols, rows) => ipcRenderer.invoke('dtm:pty-start', toolId, dirPath, cols, rows),
+  ptyWrite: (id, data) => ipcRenderer.invoke('dtm:pty-write', id, data),
+  ptyResize: (id, cols, rows) => ipcRenderer.invoke('dtm:pty-resize', id, cols, rows),
+  ptyKill: (id) => ipcRenderer.invoke('dtm:pty-kill', id),
 
   // File / Path Execution
   openPath: (targetPath) => ipcRenderer.invoke('dtm:open-path', targetPath),
@@ -100,7 +105,7 @@ const dtmBridge = {
   // for live desktop updates. A renderer must not be able to listen to every
   // main-process event.
   on: (channel, callback) => {
-    const ALLOWED_EVENTS = ['dtm:fs-changed', 'dtm:fs-icons-changed'];
+    const ALLOWED_EVENTS = ['dtm:fs-changed', 'dtm:fs-icons-changed', 'dtm:pty-data', 'dtm:pty-exit'];
     if (!ALLOWED_EVENTS.includes(channel)) throw new Error('Unsupported event channel');
     return ipcRenderer.on(channel, (_event, ...args) => callback(...args));
   },

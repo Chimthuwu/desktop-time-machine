@@ -338,6 +338,96 @@
       </div>`;
   }
 
+  // Live tool sessions (claude / hermes) embedded in a Terminal window.
+  const ptyViews = new Map(); // session id -> view
+  let ptyListening = false;
+  function ensurePtyListener() {
+    if (ptyListening || !DTM?.system?.onPtyEvent) return;
+    ptyListening = true;
+    DTM.system.onPtyEvent((type, id, payload) => {
+      const view = ptyViews.get(id);
+      if (!view) return;
+      if (type === 'data') view.term.write(payload);
+      else view.finish(payload);
+    });
+  }
+
+  // Runs a tool inside this Terminal window. Falls back to a separate console
+  // window when the embedded terminal is not available in this host.
+  async function startToolInTerminal(entry, tool, cwd, output) {
+    const line = (text, cls) => {
+      const el = document.createElement('div');
+      el.className = 't-line' + (cls ? ' ' + cls : '');
+      el.textContent = text;
+      output.appendChild(el);
+      output.scrollTop = output.scrollHeight;
+    };
+    const canEmbed = DTM?.system?.ptyStart && window.Terminal && window.FitAddon;
+    if (!canEmbed) {
+      try {
+        await DTM.system.launchTool(tool, cwd || undefined);
+        line('Started ' + tool + ' in a new window.');
+      } catch (error) { line(error.message || String(error), 't-error'); }
+      return;
+    }
+    ensurePtyListener();
+
+    const appFill = entry.body.querySelector('.app-fill');
+    const wrap = entry.body.querySelector('.terminal-wrap');
+    const host = document.createElement('div');
+    host.className = 't-pty';
+    host.style.cssText = 'flex:1;min-height:0;background:#000;padding:4px;';
+    wrap.style.display = 'none';
+    appFill.appendChild(host);
+
+    const term = new window.Terminal({
+      fontFamily: 'Monaco, "Courier New", monospace',
+      fontSize: 11,
+      cursorBlink: true,
+      scrollback: 2000,
+      theme: { background: '#000000', foreground: '#35d146', cursor: '#35d146' }
+    });
+    const fit = new window.FitAddon.FitAddon();
+    term.loadAddon(fit);
+    term.open(host);
+    fit.fit();
+
+    let started;
+    try {
+      started = await DTM.system.ptyStart(tool, cwd || undefined, term.cols, term.rows);
+    } catch (error) {
+      term.dispose();
+      host.remove();
+      wrap.style.display = '';
+      line(error.message || String(error), 't-error');
+      return;
+    }
+
+    const id = started.id;
+    let resizeObserver = null;
+    const finish = (code) => {
+      ptyViews.delete(id);
+      if (resizeObserver) resizeObserver.disconnect();
+      term.dispose();
+      host.remove();
+      wrap.style.display = '';
+      line('[' + tool + ' ended' + (code === undefined || code === null ? '' : ', exit code ' + code) + ']', 't-dim');
+      output.scrollTop = output.scrollHeight;
+      const input = entry.body.querySelector('.t-input');
+      if (input) input.focus();
+    };
+    ptyViews.set(id, { term, entry, finish });
+
+    term.onData((data) => { DTM.system.ptyWrite(id, data).catch(() => {}); });
+    term.onResize(({ cols, rows }) => { DTM.system.ptyResize(id, cols, rows).catch(() => {}); });
+    if (typeof ResizeObserver === 'function') {
+      resizeObserver = new ResizeObserver(() => { try { fit.fit(); } catch {} });
+      resizeObserver.observe(host);
+    }
+    entry.ptySessions = (entry.ptySessions || []).concat(id);
+    term.focus();
+  }
+
   function mountTerminal(entry) {
     const output = entry.body.querySelector('.terminal-output');
     const form = entry.body.querySelector('.terminal-form');
@@ -396,6 +486,9 @@
           const text = await DTM.fs.read(joinPath(cwd, arg));
           result.textContent = text;
         } catch (error) { fail(error); }
+      } else if (verb === 'claude' || verb === 'hermes') {
+        result.remove();
+        await startToolInTerminal(entry, verb, cwd, output);
       } else if (verb === 'open') {
         try { await DTM.system.openPath(joinPath(cwd, arg)); } catch (error) { fail(error); }
       } else {
@@ -530,6 +623,15 @@
   window.registerMacApp('terminal', {
     name: 'Terminal', title: 'Terminal', icon: '⌨️', width: 620, height: 390,
     body: terminalBody, mount: mountTerminal,
+    onClose: (entry) => {
+      // Closing the Terminal window ends any tool session it is running.
+      for (const [id, view] of ptyViews) {
+        if (view.entry !== entry) continue;
+        DTM.system.ptyKill(id).catch(() => {});
+        view.term.dispose();
+        ptyViews.delete(id);
+      }
+    },
     menus: { Shell: [{ label: 'New Window', shortcut: '⌘N', action: () => window.openApp('terminal') }, { label: 'Close Window', shortcut: '⌘W', action: () => window.closeActiveWindow() }] }
   });
   window.registerMacApp('activity', {
