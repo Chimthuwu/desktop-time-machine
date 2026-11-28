@@ -1,6 +1,6 @@
 # SkinsOS — Project Status
 
-# OPEN TASKS (checklist index, 2026-11-27)
+# OPEN TASKS (checklist index, 2026-11-29)
 
 - [x] **Stop the browser dock-sync timer when the browser window is gone** [P2] [size:S] - In `src/components/ShellApps/shell-apps.js` (~:1339) `setInterval(syncBrowserDock, 60)` is never cleared: `dockTimer` keeps running (and calling `wfBridge.dock`) after the browser shell window closes or is never docked. Clear or pause the timer on the no-window/no-dock idle path only — keep the 3 s fullscreen re-assert while docked.
   Done when: the timer is cleared (or idles) when the browser window closes / no dock rect applies, proven by a test or a counter probe in the existing `test/shell-listeners.js` style; `npm test` passes; the matching Inbox item is ticked. (Done 2026-11-27: `syncBrowserDock` parks the loop when the window is gone, `closeWindow` clears dockTimer + the same-class 1.5 s stateTimer, new `test/browser-timers.js` in `npm run verify` — 7/7. Discovery: `buildWaterfoxBrowser` is currently uncalled — the live browser is the webview variant, so the leak was dormant; fix keeps the real-engine path correct for when it is re-wired.)
@@ -37,6 +37,38 @@
 - [ ] **Capture a Messenger 7 gallery screenshot and show it in README** [P3] [size:M] - `test/capture-gallery.js` captures only win95/winxp/macosx and README's gallery table shows those three; the new Messenger 7 skin (README lists it, 2026-11-25) has no screenshot. Extend `capture-gallery.js` with a Messenger 7 capture (contact-list window, toggle state optional) and embed it near the README gallery table.
   Done when: `npm run screenshots` produces the Messenger 7 capture from the real app, the file is committed under `screenshots/`, and README embeds it; no other gallery captures change.
   Source: README gallery section vs test/capture-gallery.js skin list (gap found this run).
+
+- [ ] **Gate the ShellApps control-message listener by event.source** [P2] [size:S] - In `src/components/ShellApps/shell-apps.js` (~:1715) the `window.addEventListener('message')` handler accepts `dtm:launch-webapp`, `dtm:webapp-park/focus/close` and the safari messages from ANY frame — guest webview content can reach it via `window.top`. Copy the trusted-source pattern already used in `window-registry.js:178` (`event.source === window || event.source === viewport.contentWindow`); accept only the shell window itself and the skin iframe.
+  Done when: a test in the `test/shell-listeners.js` style asserts a message from a foreign source is ignored while messages from the shell/iframe still land; `npm run test:shell-listeners` passes.
+  Source: code audit 2026-11-29 (window-registry has the guard, ShellApps does not).
+
+- [ ] **Gate the remaining unfiltered postMessage control listeners** [P2] [size:S] - Same class as the ShellApps listener: `src/index.html` (~:93) accepts `dtm:open-switcher` from any frame, and `src/components/SharedApps/app-framework.js` (~:284) accepts `dtm:open-app` from any frame. Add the same `event.source` trust check (own window / skin iframe / shell viewport) to both.
+  Done when: both listeners verify `event.source` before acting and a static or behavioural test asserts the guard exists; `npm test` passes.
+  Source: code audit 2026-11-29 (window-registry.js has the guard, these two do not).
+
+- [ ] **Messenger 7: keyboard access for the contact list, Start menu and taskbar tasks** [P2] [size:M] - In `src/skins/msnmessenger/desktop.html` the `.contact` rows, `#menu div` items and `.task` buttons are plain divs with click handlers — no `role="button"`, no `tabindex`, no Enter/Space handling, so keyboard users cannot open Discord/browser/Switch Era. Add `role="button"`, `tabindex="0"` and Enter/Space keydown handlers (reuse the existing `openApp`); keep the retro styling untouched.
+  Done when: every clickable non-button element in the MSN skin is reachable and activatable by keyboard; a static check in `test/accessibility.js` or `test/msn-skin.js` asserts it; `npm run test:msn` and `npm run test:a11y` pass.
+  Source: code audit 2026-11-29 (MSN skin is all interactive divs).
+
+- [ ] **Regression-test the stale active-skin fallback** [P2] [size:S] - `src/core/skin-manager/skin-manager.js` (~:183-191) validates the remembered `localStorage.dtm_active_skin` and falls back to Windows 95 with a console warning when the stored id is not loadable — no test covers it. Add a check (extend `test/phase4-skins.js` or a small new suite): set a bogus skin id, re-init the SkinManager, assert windows95 loads.
+  Done when: a test sets `dtm_active_skin` to a non-registered id and asserts the fallback skin is windows95; the suite is wired into `npm run verify`; green.
+  Source: code audit 2026-11-29 (guard exists, untested).
+
+- [ ] **Wire or document the test scripts no npm script references** [P2] [size:S] - `test/terminal-pty.js` has a `test:terminal-pty` script but is not in the `verify` chain; `test/capture-visual-audit.js`, `test/five-cycle-switch.js` and `test/test-five-cycles.js` are referenced by no npm script at all. Run each once: green ones go into `verify` (or a `test:legacy` script), hanging/broken ones get a documented guard like `verify:full`'s treatment of `test:media`.
+  Done when: every file in `test/` is reachable from a documented npm script, README's Commands section says how to run it, and `npm run verify` still completes on this machine.
+  Source: package.json scripts vs `ls test/` (gap found 2026-11-29).
+
+- [ ] **Extend the static accessibility audit to accessible names in all skins** [P3] [size:M] - `test/accessibility.js` checks iframes, the startup overlay and Win98 labels only; the other eight skins (~90 buttons, ~30 inputs/selects across them) are unchecked. Add a static check across `src/skins/*/desktop.html`: every `<button>` has non-empty text or an aria-label; every `<input>`/`<select>` has a label/aria-label. Fix violations with `aria-label` only (do not restructure retro markup).
+  Done when: the audit runs over all skins and passes after fixes; `npm run test:a11y` green.
+  Source: test/accessibility.js scope vs the skin files (gap found 2026-11-29).
+
+- [ ] **Align the fullscreen shortcut docs with the code** [P3] [size:S] - README's Shortcuts table says `Ctrl+F5`, but `src/components/SkinSwitcher/switcher.js` (~:62) binds bare `F5` only (and suppresses page reload). Recommended: accept both `F5` and `Ctrl+F5` in switcher.js so the documented alias works, and note in the README row that bare `F5` also toggles.
+  Done when: F5 and Ctrl+F5 both toggle fullscreen, README's row matches the behaviour, and `npm test` passes.
+  Source: README Shortcuts table vs switcher.js:62 (mismatch found 2026-11-29).
+
+- [ ] **README: document the repo helper scripts** [P3] [size:S] - README's Setup section never mentions `launch-dtm.bat` (no-console-window launcher) or `create-shortcut.ps1` (creates the real-desktop "Desktop Time Machine" shortcut). Add a short "Windows helpers" subsection under Setup describing both.
+  Done when: README mentions both scripts with what they do; docs-only change, no code touched.
+  Source: root file list vs README Setup section (gap found 2026-11-29).
 
 ## Messenger 7 skin (in progress, 2026-11-25)
 
