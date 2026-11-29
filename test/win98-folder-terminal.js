@@ -68,6 +68,44 @@ app.whenReady().then(async () => {
     assert('Command Prompt here opens the MS-DOS Prompt window', dos.exists === true, JSON.stringify(dos));
     assert('MS-DOS Prompt has a command line', dos.hasInput === true, JSON.stringify(dos));
     assert('MS-DOS Prompt starts in the chosen folder', typeof dos.prompt === 'string' && dos.prompt.toLowerCase().includes('cartoons'), JSON.stringify(dos));
+
+    // A stalled fs.list must not leave the grid on "Reading directory..." for
+    // ever: after the bounded timeout it shows an error and a Retry button.
+    const stalled = await win.webContents.executeJavaScript(`(async () => {
+      const w = document.getElementById('skin-viewport').contentWindow;
+      const engine = window.dtmEngine;
+      const orig = engine.fs.list;
+      engine.fs.list = () => new Promise(() => {}); // never resolves
+      w.openApp('explorer');
+      await new Promise((r) => setTimeout(r, 5800)); // just past the 5 s timeout
+      const wins = w.document.querySelectorAll('.window[data-app="explorer"]');
+      const last = wins[wins.length - 1];
+      const grid = last ? last.querySelector('.explorer-grid') : null;
+      const retry = last ? Array.from(last.querySelectorAll('button')).find((b) => b.textContent === 'Retry') : null;
+      const status = last ? last.querySelector('#exp-status, [data-exp="status"]') : null;
+      const out = {
+        gridText: grid ? grid.textContent : '',
+        hasRetry: !!retry,
+        status: status ? status.textContent : ''
+      };
+      engine.fs.list = orig;
+      return out;
+    })()`);
+    assert('a stalled fs.list shows an error instead of a spinner', /Error:/.test(stalled.gridText), JSON.stringify(stalled));
+    assert('a stalled fs.list offers a Retry button', stalled.hasRetry === true, JSON.stringify(stalled));
+
+    // Clicking Retry once the filesystem responds clears the error.
+    const recovered = await win.webContents.executeJavaScript(`(async () => {
+      const w = document.getElementById('skin-viewport').contentWindow;
+      const wins = w.document.querySelectorAll('.window[data-app="explorer"]');
+      const last = wins[wins.length - 1];
+      const retry = Array.from(last.querySelectorAll('button')).find((b) => b.textContent === 'Retry');
+      if (retry) retry.click();
+      await new Promise((r) => setTimeout(r, 1600));
+      const grid = last.querySelector('.explorer-grid');
+      return { gridText: grid ? grid.textContent : '' };
+    })()`);
+    assert('Retry reloads the directory once the filesystem responds', !/Error:/.test(recovered.gridText), JSON.stringify(recovered));
   } catch (error) {
     assert('win98 folder and prompt suite runs without exception', false, error && error.stack ? error.stack : String(error));
   } finally {

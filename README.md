@@ -90,6 +90,7 @@ npm run test:browser-timers  # browser-timers.js
 npm run test:window-registry # window-registry.js
 npm run test:skin-fallback   # skin-fallback.js
 npm run test:mirror-smoke    # mirror-smoke.js
+npm run test:win98-folder-terminal # win98-folder-terminal.js
 npm run test:five-cycles     # test-five-cycles.js (slow; also part of verify:legacy)
 npm run test:terminal-pty    # terminal-pty.js (also part of verify:legacy)
 npm run test:media           # media-player.js — known hang, not in verify
