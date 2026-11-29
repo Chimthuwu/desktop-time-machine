@@ -1,6 +1,6 @@
 /**
  * Capture polished gallery screenshots of the headline skins:
- * Windows 95, Windows XP and Mac OS X.
+ * Windows 95, Windows XP, Mac OS X and Messenger 7.
  *
  * Run with: npm run screenshots
  */
@@ -147,6 +147,15 @@ app.whenReady().then(async () => {
     })()`);
     await wait(500);
     await capture(win, 'gallery-macosx.png');
+
+    // --- Messenger 7: the contact list desktop with its Start menu and taskbar ---
+    await loadSkin(
+      win,
+      'msnmessenger',
+      `frame.contentWindow.document.getElementById('contact-list') && frame.contentWindow.document.getElementById('start')`,
+      900
+    );
+    await capture(win, 'gallery-msnmessenger.png');
 
     console.log('[gallery] complete');
   } finally {
