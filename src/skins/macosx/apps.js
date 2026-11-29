@@ -16,6 +16,8 @@
   const safariEntries = new Map();
   let safariSeq = 0;
   let safariSyncTimer = null;
+  let safariSyncQueued = false;
+  let safariSyncOnMove = null;
 
   function safariContentRect(entry) {
     const area = entry.body.querySelector('.safari-start');
@@ -33,6 +35,24 @@
         postToShell({ type: 'dtm:safari-sync', windowId: entry.safariWindowId, rect: safariContentRect(entry) });
       }
     });
+  }
+
+  function scheduleSafariSync() {
+    if (safariSyncQueued || safariEntries.size === 0) return;
+    safariSyncQueued = true;
+    // Coalesce bursts (drag/resize pointer moves, a run of shell messages)
+    // into one rect post instead of one per event.
+    setTimeout(() => { safariSyncQueued = false; syncSafariWeb(); }, 60);
+  }
+
+  function ensureSafariGeometryListener() {
+    if (safariSyncOnMove) return;
+    safariSyncOnMove = (event) => {
+      const node = event.target;
+      if (node && node.closest && node.closest('.window[data-app="safari"]')) scheduleSafariSync();
+    };
+    document.addEventListener('pointermove', safariSyncOnMove, true);
+    document.addEventListener('pointerdown', safariSyncOnMove, true);
   }
 
   function safariAction(entry, action, data) {
@@ -75,12 +95,22 @@
     entry.safariActive = false;
     safariEntries.delete(entry.safariWindowId);
     postToShell({ type: 'dtm:safari-close', windowId: entry.safariWindowId });
-    if (safariEntries.size === 0 && safariSyncTimer) { clearInterval(safariSyncTimer); safariSyncTimer = null; }
+    if (safariEntries.size === 0) {
+      if (safariSyncTimer) { clearInterval(safariSyncTimer); safariSyncTimer = null; }
+      if (safariSyncOnMove) {
+        document.removeEventListener('pointermove', safariSyncOnMove, true);
+        document.removeEventListener('pointerdown', safariSyncOnMove, true);
+        safariSyncOnMove = null;
+      }
+    }
   }
 
   window.addEventListener('message', (event) => {
     const data = event.data;
     if (!data) return;
+    // The shell publishes url/title/tab changes; each one is a good moment to
+    // re-assert the webview rect, even if the entry is already gone.
+    if (data.type === 'dtm:safari-url' || data.type === 'dtm:safari-title' || data.type === 'dtm:safari-tabs') scheduleSafariSync();
     const entry = safariEntries.get(data.windowId || 'default');
     if (!entry) return;
     if (data.type === 'dtm:safari-url') {
@@ -295,7 +325,11 @@
     safariEntries.set(entry.safariWindowId, entry);
     function activate() {
       entry.safariActive = true;
-      if (!safariSyncTimer) safariSyncTimer = setInterval(syncSafariWeb, 120);
+      ensureSafariGeometryListener();
+      // Low-frequency safety net: drag/resize and shell messages now drive
+      // syncs directly, so a 1 s beat is enough to catch anything missed.
+      if (!safariSyncTimer) safariSyncTimer = setInterval(syncSafariWeb, 1000);
+      syncSafariWeb();
     }
     const go = (value) => {
       const text = String(value || address.value || '').trim();

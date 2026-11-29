@@ -87,6 +87,7 @@ npm run test:keys            # file-keyboard.js
 npm run test:a11y            # accessibility.js
 npm run test:shell-listeners # shell-listeners.js
 npm run test:browser-timers  # browser-timers.js
+npm run test:safari-sync     # safari-sync.js (Mac OS X webview rect sync)
 npm run test:window-registry # window-registry.js
 npm run test:skin-fallback   # skin-fallback.js
 npm run test:mirror-smoke    # mirror-smoke.js

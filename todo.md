@@ -26,8 +26,8 @@
   Done when: a stalled list produces a visible error + Retry instead of an eternal spinner; `npm run test:keys` and `test/win98-folder-terminal.js` pass; the matching Inbox item is ticked. (Done 2026-11-29: 15 s bounded race with error + Retry; timer cleared on both paths; stall regression in `test/win98-folder-terminal.js` 9/9 twice. Test stubs the `fs` getter instance property — `engine.fs` is a getter returning a fresh object.)
   Source: Inbox item "Make Win98 Explorer show an error when fs.list stalls" (2026-11-27 code-audit lens).
 
-- [ ] **Event-drive the Mac OS X Safari shell sync** [P3] [size:M] - In `src/skins/macosx/apps.js` (~:298) `syncSafariWeb` polls every 120 ms while any Safari window is open; the shell already posts `dtm:safari-sync` messages on navigate/tab actions. Trigger syncs from those events with a low-frequency fallback (e.g. 1 s). It is already cleared when the last Safari closes (~:78) — cadence only, not a leak.
-  Done when: syncs are event-driven with a fallback beat, visual behaviour unchanged (tab/rect updates still land), `npm test` passes; the matching Inbox item is ticked.
+- [x] **Event-drive the Mac OS X Safari shell sync** [P3] [size:M] - In `src/skins/macosx/apps.js` (~:298) `syncSafariWeb` polls every 120 ms while any Safari window is open; the shell already posts `dtm:safari-sync` messages on navigate/tab actions. Trigger syncs from those events with a low-frequency fallback (e.g. 1 s). It is already cleared when the last Safari closes (~:78) — cadence only, not a leak.
+  Done when: syncs are event-driven with a fallback beat, visual behaviour unchanged (tab/rect updates still land), `npm test` passes; the matching Inbox item is ticked. (Done 2026-11-29: shell url/title/tab messages and pointer drags/resizes now trigger coalesced syncs; fallback dropped from 120 ms to 1 s; new `test/safari-sync.js` (11/11) wired into `npm run verify`.)
   Source: Inbox item "Event-drive the Mac OS X Safari shell sync" (2026-11-26 perf lens).
 
 - [x] **Update the stale skin list in docs/ARCHITECTURE.md** [P3] [size:S] - The diagram at `docs/ARCHITECTURE.md` ~:40 says "(eight are registered)" and lists seven; nine skins are registered now (Messenger 7 missing). Update the count and the list. (Done 2026-11-29: count now "nine are registered" and Messenger 7 added to the list.)
@@ -192,7 +192,7 @@ Per-skin *visual* preferences (wallpaper, icon layout, screensaver) are fine; us
   Done when: The timer is cleared (or paused) when the browser shell window closes / no dock rect applies, verified by a test or a manual probe of the counter. (Done 2026-11-27: see the OPEN TASKS index entry; new `test/browser-timers.js` 7/7. Found: `buildWaterfoxBrowser` is currently uncalled — leak dormant, live webview browser starts no timers.)
   Hints: The loop also does the 3 s fullscreen re-assert; only the no-window/no-dock idle path should stop, not the re-assert while docked.
 
-- [ ] **Event-drive the Mac OS X Safari shell sync** [P3] [performance] [size:M]
+- [x] **Event-drive the Mac OS X Safari shell sync** [P3] [performance] [size:M]
   Why: `src/skins/macosx/apps.js:298` polls `syncSafariWeb` every 120 ms while any Safari window is open; the shell already posts `dtm:safari-sync` messages on navigate/tab actions, so most beats are wasted work.
   Done when: Syncs are triggered by the existing message/rect-change events with a low-frequency fallback (e.g. 1 s) and the visual behaviour is unchanged.
   Hints: It is already cleared when the last Safari window closes (:78) — the fix is cadence, not a leak.
