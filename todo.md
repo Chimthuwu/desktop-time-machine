@@ -220,4 +220,5 @@ Per-skin *visual* preferences (wallpaper, icon layout, screensaver) are fine; us
 ## Decisions made (review me)
 
 - 2026-11-27: Win95 'The Internet' stale test vs Phase-4 architecture — updated the test to assert the `dtm:launch-webapp(app:browser)` delegation instead of an in-skin `#ie-frame` window (option 1). The delegation is deliberate shipped behaviour; restoring an inline iframe would duplicate the real browser. Checkpoint SHA fd613cd.
+- 2026-11-29: Chose per-control themed `:focus-visible` outlines using `currentColor` with an offset over a fixed global color or browser defaults. Reason: preserve each skin's palette while adding a visible keyboard-only indicator. Checkpoint SHA be16abb.
 
