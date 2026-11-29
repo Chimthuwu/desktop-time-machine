@@ -10,9 +10,9 @@ Desktop Time Machine turns a modern Windows machine into a museum of historicall
 
 ## 🖥️ A Tour Through Time
 
-| Windows 95 · 1995 | Windows XP · 2001 | Mac OS X · 2001 |
-|:---:|:---:|:---:|
-| ![Windows 95 desktop with Notepad and Minesweeper](screenshots/gallery-win95.png) | ![Windows XP Luna desktop with the Start menu](screenshots/gallery-winxp.png) | ![Mac OS X Aqua desktop with Calculator and Stickies](screenshots/gallery-macosx.png) |
+| Windows 95 · 1995 | Windows XP · 2001 | Mac OS X · 2001 | Messenger 7 · 2003 |
+|:---:|:---:|:---:|:---:|
+| ![Windows 95 desktop with Notepad and Minesweeper](screenshots/gallery-win95.png) | ![Windows XP Luna desktop with the Start menu](screenshots/gallery-winxp.png) | ![Mac OS X Aqua desktop with Calculator and Stickies](screenshots/gallery-macosx.png) | ![Messenger 7 contact list and taskbar on the retro desktop](screenshots/gallery-msnmessenger.png) |
 
 Screenshots are captured from the real application by `npm run screenshots`.
 

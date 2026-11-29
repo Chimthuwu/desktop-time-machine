@@ -38,7 +38,7 @@
   Done when: README's Commands section covers `npm run verify` and every focused suite script in package.json, and the Documentation section links PHASE_4_REPORT.md; docs-only change.
   Source: README vs package.json scripts and root file list (gap found this run).
 
-- [ ] **Show the Messenger 7 screenshot in README's gallery** [P3] [size:S] - The capture script now includes Messenger 7 and `screenshots/gallery-msnmessenger.png` is committed, but README's gallery table still shows only Windows 95, Windows XP and Mac OS X. Add the Messenger capture with descriptive alt text without changing the existing captures.
+- [x] **Show the Messenger 7 screenshot in README's gallery** [P3] [size:S] - The capture script now includes Messenger 7 and `screenshots/gallery-msnmessenger.png` is committed, but README's gallery table still shows only Windows 95, Windows XP and Mac OS X. Add the Messenger capture with descriptive alt text without changing the existing captures. (Done 2026-11-30: added Messenger 7 to the four-skin gallery with descriptive alt text; all four links verified.)
   Done when: README's gallery includes `screenshots/gallery-msnmessenger.png` with useful alt text, and all four image links resolve.
   Source: README.md gallery table vs `test/capture-gallery.js` and `screenshots/gallery-msnmessenger.png`.
 - [ ] **Correct the completed-foundations skin count** [P3] [size:S] - The `Completed foundations` list in `todo.md` still says all eight skins are registered and names only the original eight; Messenger 7 is also registered. Update that historical summary to name all nine without altering unrelated checklist entries.
