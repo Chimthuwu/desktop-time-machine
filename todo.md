@@ -162,10 +162,10 @@ Per-skin *visual* preferences (wallpaper, icon layout, screensaver) are fine; us
   Done when: `test/accessibility.js` runs via Electron, checks the invariants above, and is wired into `npm run verify`; all suites pass.
   Hints: Follow `test/msn-skin.js` for the Electron harness and JSON summary format.
 
-- [ ] **Check keyboard focus visibility across skins** [P3] [accessibility] [size:M]
+- [x] **Check keyboard focus visibility across skins** [P3] [accessibility] [size:M]
   Why: At least 12 CSS rules set `outline: none`/`outline: 0` with no `:focus-visible` replacement, so keyboard users can lose their place.
   Done when: Every interactive control that suppresses the default outline has a visible `:focus-visible` style (or an equivalent themed focus indicator).
-  Hints: UI/CSS change — leave for an interactive session, not an unattended bug-fix run.
+  Hints: Done 2026-11-29 (see the OPEN TASKS entry); re-verified with `npm run test:a11y` 9/9 on 2026-11-30. Ticked here to clear the stale duplicate — no new UI change needed.
 
 - [x] **Explore separating era styles from colour variants** [P3] [docs] [size:M]
   Why: A comparable retro-style project keeps one base look per era and applies tiny colour-variant patches at load time, which could make per-skin visual preferences cheaper here.
@@ -219,6 +219,32 @@ Per-skin *visual* preferences (wallpaper, icon layout, screensaver) are fine; us
   Why: `src/skins/windows95/desktop.html` still defines `window.ieBack/ieForward/ieStop/ieRefresh/ieOpenExternal` referencing `#ie-frame`, but no Win95 IE window with that iframe exists any more (The Internet delegates to the shell browser).
   Done when: The dead helpers are deleted (or the delegation path reuses them); no remaining reference to `#ie-frame` in the Win95 skin; `npm test` passes. (Done 2026-11-27: helpers removed with a note; `npm test` passes.)
   Hints: Pure cleanup; verify-all's Win95 block no longer depends on them.
+
+- [x] **Regression-test webview guest hardening** [P2] [security/tests] [size:S]
+  Why: `electron/main/webview-security.js` enforces the remote-guest sandbox (http(s) only, no preload/Node, no popups) but no test covered it, so a future edit could silently weaken it.
+  Done when: a suite exercises the URL policy, attach-time preference stripping, guest navigation/redirect guards and the main-window navigation guard; wired into `npm run verify`. (Done 2026-11-30: `test/webview-hardening.js`, 22/22; `npm run verify` green.)
+  Hints: EventEmitter fakes are enough — no real webview or network needed. `test/run-electron.js` supplies the harness.
+  Source: discovery (security lens), 2026-11-30.
+
+- [ ] **Validate URLs in the browser-mode `openExternalUrl` mock** [P3] [security] [size:S]
+  Why: `src/core/desktop-engine/engine.js:589` calls `window.open(url, '_blank')` with no scheme check, unlike the Electron preload path which rejects `file:`/`javascript:`/`data:` URLs. Browser-development mode can therefore open arbitrary schemes from a skin.
+  Done when: the mock rejects non-http(s) URLs with a clear error and a regression test asserts both accepted and rejected schemes.
+  Hints: mirror `electron/security/permissions.js#isSafeExternalUrl`; keep the mock's return shape when accepted.
+
+- [ ] **Gate skin-side `postMessage` state listeners by `event.source`** [P3] [security] [size:M]
+  Why: top-level listeners in `index.html`, `window-registry.js` and `shell-apps.js` check `event.source`, but skin listeners such as `src/skins/windows95/desktop.html:246` accept `dtm:windows-state` / `dtm:webapp-state` from any frame and render it into taskbar UI.
+  Done when: every skin message listener handling shell state verifies the source is the parent shell; a static audit asserts no unguarded listener remains.
+  Hints: shell/iframe forwarding already exists — restrict, don't add new channels; keep the retro UI unchanged.
+
+- [ ] **Escape error text in skin Explorer/Finder error paths** [P3] [security/tests] [size:S]
+  Why: Win95 (`desktop.html:589`), Win98 (`desktop.html` Explorer) and Mac OS 8 (`desktop.html:821`) build error UI with `innerHTML` + `err.message`; filesystem error strings can include user-controlled path text.
+  Done when: error paths use `textContent` or an escape helper, and a static regression check covers all skin error UI.
+  Hints: `src/core/desktop-mirror/desktop-mirror.js` already has an `escapeHtml` pattern to copy.
+
+- [ ] **Escape skin-switcher card metadata** [P3] [security] [size:S]
+  Why: `src/components/SkinSwitcher/switcher.js:119-132` interpolates manifest fields (`name`, `description`, `era`, `version`, capabilities) into `innerHTML`; a third-party manifest could inject markup.
+  Done when: text fields are escaped before interpolation and a static or unit check asserts the helper is applied.
+  Hints: low severity (skins already execute JS), so keep it behaviour-preserving; leave trusted preview URLs and theme colours intact.
 
 ## Decisions made (review me)
 
