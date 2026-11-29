@@ -284,6 +284,10 @@
   window.addEventListener('message', function (event) {
     var data = event.data;
     if (!data || data.type !== 'dtm:open-app') return;
+    // This framework runs inside the skin iframe, so the only trusted senders
+    // are the top shell window and this window itself. A nested guest frame
+    // (e.g. the Win98 IE frame) must not be able to open shared apps.
+    if (event.source !== window && event.source !== window.parent) return;
     if (data.appId) openApp(data.appId, data.options || {});
   });
 

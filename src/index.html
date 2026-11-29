@@ -91,9 +91,13 @@
 
     // Provide keyboard shortcut forwarding from within iframes
     window.addEventListener('message', (event) => {
-      if (event.data === 'dtm:open-switcher') {
-        window.dtmSwitcherUI.open();
-      }
+      if (event.data !== 'dtm:open-switcher') return;
+      // Accept only our own window or the active skin iframe; a guest web page
+      // nested inside a skin must not be able to pop the era switcher.
+      const viewport = document.getElementById('skin-viewport');
+      const trusted = event.source === window || (viewport && event.source === viewport.contentWindow);
+      if (!trusted) return;
+      window.dtmSwitcherUI.open();
     });
   </script>
 </body>

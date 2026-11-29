@@ -1715,6 +1715,13 @@ async function syncTabsFromBridge(entry) {
   window.addEventListener('message', (event) => {
     const data = event.data;
     if (!data || typeof data !== 'object') return;
+    // Only accept control messages from our own window (the desktop mirror) or
+    // the active skin iframe. Guest webview content can reach window.top via
+    // window.parent, so an unfiltered listener would let a remote page drive
+    // the shell. Mirrors the guard in window-registry.js.
+    const frame = skinFrame();
+    const trusted = event.source === window || (frame && event.source === frame.contentWindow);
+    if (!trusted) return;
     if (data.type === 'dtm:launch-webapp') {
       openWindow(data.app, data.url);
     } else if (data.type === 'dtm:webapp-park') {
