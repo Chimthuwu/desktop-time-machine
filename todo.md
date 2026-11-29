@@ -22,8 +22,8 @@
   Done when: every stylesheet suppressing default outlines has a visible themed `:focus-visible` replacement, verified by `test/accessibility.js`; all suites pass; the matching Inbox item is ticked. (Done 2026-11-29: added 2px currentColor outlines with offset in each affected stylesheet and static audit; `npm run test:a11y` passes 8/8.)
   Source: Inbox item "Check keyboard focus visibility across skins" (accessibility lens).
 
-- [ ] **Make Win98 Explorer show an error when fs.list stalls** [P3] [size:S] - In `src/skins/windows98/desktop.html` `setupExplorer.loadPath` leaves the grid on "Reading directory…" forever if `DTM.fs.list` never resolves (first call can exceed 1 s — attrib.exe cold spawn). Add a bounded timeout that turns the grid into an error state with a Retry affordance (or one re-issue); behaviour otherwise unchanged.
-  Done when: a stalled list produces a visible error + Retry instead of an eternal spinner; `npm run test:keys` and `test/win98-folder-terminal.js` pass; the matching Inbox item is ticked.
+- [x] **Make Win98 Explorer show an error when fs.list stalls** [P3] [size:S] - In `src/skins/windows98/desktop.html` `setupExplorer.loadPath` leaves the grid on "Reading directory…" forever if `DTM.fs.list` never resolves (first call can exceed 1 s — attrib.exe cold spawn). Add a bounded timeout that turns the grid into an error state with a Retry affordance (or one re-issue); behaviour otherwise unchanged.
+  Done when: a stalled list produces a visible error + Retry instead of an eternal spinner; `npm run test:keys` and `test/win98-folder-terminal.js` pass; the matching Inbox item is ticked. (Done 2026-11-29: 15 s bounded race with error + Retry; timer cleared on both paths; stall regression in `test/win98-folder-terminal.js` 9/9 twice. Test stubs the `fs` getter instance property — `engine.fs` is a getter returning a fresh object.)
   Source: Inbox item "Make Win98 Explorer show an error when fs.list stalls" (2026-11-27 code-audit lens).
 
 - [ ] **Event-drive the Mac OS X Safari shell sync** [P3] [size:M] - In `src/skins/macosx/apps.js` (~:298) `syncSafariWeb` polls every 120 ms while any Safari window is open; the shell already posts `dtm:safari-sync` messages on navigate/tab actions. Trigger syncs from those events with a low-frequency fallback (e.g. 1 s). It is already cleared when the last Safari closes (~:78) — cadence only, not a leak.
@@ -202,7 +202,7 @@ Per-skin *visual* preferences (wallpaper, icon layout, screensaver) are fine; us
   Done when: The handler is stored on the entry, removed in `closeWindow`, and `test/shell-listeners.js` (in `npm run verify`) proves repeated open/close cycles leave zero listeners behind. (Fixed 2026-11-27.)
   Hints: Found via code-audit lens.
 
-- [ ] **Make Win98 Explorer show an error when fs.list stalls** [P3] [UX/robustness] [size:S]
+- [x] **Make Win98 Explorer show an error when fs.list stalls** [P3] [UX/robustness] [size:S]
   Why: `setupExplorer.loadPath` leaves the grid on "Reading directory..." forever if `DTM.fs.list` never resolves (cold-start latency can exceed a second); there is no timeout, error or retry.
   Done when: A bounded timeout turns the grid into an error state with a Retry affordance (or re-issues the list once); behaviour otherwise unchanged.
   Hints: UI change — left for an interactive session; the underlying cold-start latency was measured during the 2026-11-27 run (attrib.exe first spawn).

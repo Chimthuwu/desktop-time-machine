@@ -43,14 +43,18 @@ app.whenReady().then(async () => {
       const w = document.getElementById('skin-viewport').contentWindow;
       w.dtmOpenFolder(${JSON.stringify(folder)});
       let addrVal = '';
-      for (let i = 0; i < 20 && !addrVal; i++) {
+      // A cold attrib.exe spawn can take well over a second; poll generously
+      // instead of assuming the first listing is fast.
+      const addrSel = '.window[data-app="explorer"] #exp-path, .window[data-app="explorer"] [data-exp="path"]';
+      for (let i = 0; i < 50 && !addrVal; i++) {
         await new Promise((r) => setTimeout(r, 400));
-        const a = w.document.querySelector('#exp-path');
+        const a = w.document.querySelector(addrSel);
         addrVal = a ? a.value : '';
       }
       const win = w.document.querySelector('.window[data-app="explorer"]:last-of-type') || w.document.querySelector('.window[data-app="explorer"]');
-      const addr = w.document.querySelector('#exp-path');
-      return { exists: !!win, addr: addr ? addr.value : null, items: w.document.querySelectorAll('.explorer-item').length };
+      const addr = w.document.querySelector(addrSel);
+      const grid = w.document.querySelector(addrSel) ? w.document.querySelector('.window[data-app="explorer"] .explorer-grid') : null;
+      return { exists: !!win, addr: addr ? addr.value : null, items: w.document.querySelectorAll('.explorer-item').length, gridText: grid ? grid.textContent.slice(0, 120) : '' };
     })()`);
     assert('folder opens an in-skin Explorer window', explorer.exists === true, JSON.stringify(explorer));
     assert('the Explorer shows the folder path', typeof explorer.addr === 'string' && explorer.addr.toLowerCase().includes('cartoons'), JSON.stringify(explorer));
@@ -74,10 +78,23 @@ app.whenReady().then(async () => {
     const stalled = await win.webContents.executeJavaScript(`(async () => {
       const w = document.getElementById('skin-viewport').contentWindow;
       const engine = window.dtmEngine;
-      const orig = engine.fs.list;
-      engine.fs.list = () => new Promise(() => {}); // never resolves
-      w.openApp('explorer');
-      await new Promise((r) => setTimeout(r, 5800)); // just past the 5 s timeout
+      // engine.fs is a getter that builds a fresh object on every read, so
+      // patching engine.fs.list directly would be a no-op. Override the getter
+      // on the instance; deleting it restores the prototype getter.
+      const stuckFs = Object.assign({}, engine.fs, { list: () => new Promise(() => {}) });
+      Object.defineProperty(engine, 'fs', { value: stuckFs, configurable: true });
+      // openApp() restores an already-open Explorer instead of re-running
+      // setupExplorer, so drive that window's address bar directly.
+      let wins0 = w.document.querySelectorAll('.window[data-app="explorer"]');
+      let targetWin = wins0[wins0.length - 1];
+      if (!targetWin) {
+        w.openApp('explorer');
+        wins0 = w.document.querySelectorAll('.window[data-app="explorer"]');
+        targetWin = wins0[wins0.length - 1];
+      }
+      const go = targetWin && (targetWin.querySelector('#exp-go') || targetWin.querySelector('[data-exp="go"]'));
+      if (go) go.click(); else w.openApp('explorer');
+      await new Promise((r) => setTimeout(r, 15800)); // just past the 15 s timeout
       const wins = w.document.querySelectorAll('.window[data-app="explorer"]');
       const last = wins[wins.length - 1];
       const grid = last ? last.querySelector('.explorer-grid') : null;
@@ -88,7 +105,7 @@ app.whenReady().then(async () => {
         hasRetry: !!retry,
         status: status ? status.textContent : ''
       };
-      engine.fs.list = orig;
+      delete engine.fs; // restore the prototype getter before the next check
       return out;
     })()`);
     assert('a stalled fs.list shows an error instead of a spinner', /Error:/.test(stalled.gridText), JSON.stringify(stalled));
