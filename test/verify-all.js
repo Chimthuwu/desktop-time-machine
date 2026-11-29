@@ -576,7 +576,12 @@ app.whenReady().then(async () => {
     results.macosx = await win.webContents.executeJavaScript(`
       (async () => {
         const doc = document.getElementById('skin-viewport').contentWindow.document;
-        await new Promise(r => setTimeout(r, 250));
+        // Finder icons populate after an async fs.list (cold start can exceed a
+        // second), so poll for them instead of relying on a fixed wait.
+        const finderDeadline = Date.now() + 5000;
+        while (doc.querySelectorAll('.window[data-app="finder"] .finder-icon').length === 0 && Date.now() < finderDeadline) {
+          await new Promise(r => setTimeout(r, 100));
+        }
         const out = {
           activeSkin: window.dtmSkinManager.getCurrentSkin().id,
           bootComplete: doc.getElementById('boot-screen').style.display === 'none',
