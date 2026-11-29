@@ -523,7 +523,10 @@ app.whenReady().then(async () => {
         out.shell = doc.querySelector('.amiga-terminal .cli-output').textContent.includes('VERSION');
         out.windowControls = !!doc.querySelector('.wb-window .gadget');
         doc.querySelector('.wb-icon[data-app="sys"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-        await new Promise(r => setTimeout(r, 250));
+        const amigaDeadline = Date.now() + 5000;
+        while (!doc.querySelector('.wb-window .drawer-item') && Date.now() < amigaDeadline) {
+          await new Promise(r => setTimeout(r, 100));
+        }
         out.fileBrowser = !!doc.querySelector('.wb-window .drawer-item');
         return out;
       })()
@@ -554,7 +557,10 @@ app.whenReady().then(async () => {
         doc.querySelector('.workspace[data-workspace="0"]').click();
         out.workspaceRestoresWindow = win.style.display === 'flex';
         doc.querySelector('.be-icon[data-app="tracker"]').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
-        await new Promise(r => setTimeout(r, 250));
+        const trackerDeadline = Date.now() + 5000;
+        while (!doc.querySelector('.be-window .be-file') && Date.now() < trackerDeadline) {
+          await new Promise(r => setTimeout(r, 100));
+        }
         out.tracker = !!doc.querySelector('.be-window .be-file');
         return out;
       })()

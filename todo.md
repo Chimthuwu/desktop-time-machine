@@ -2,6 +2,10 @@
 
 # OPEN TASKS (checklist index, 2026-11-29)
 
+- [x] **Wait for cold filesystem results in verify-all** [P2] [size:S] - `test/verify-all.js` used fixed 250 ms delays after opening Amiga Workbench's drawer and BeOS Tracker even though the first `fs.list` can exceed one second. Replace both sleeps with bounded polling.
+  Done when: both file-entry assertions wait up to five seconds and `npm test` passes. (Done 2026-11-29: replaced both fixed delays with 100 ms polling, bounded at five seconds.)
+  Source: push test gate exposed the known cold `fs.list` latency; handoff notes already recommend polling.
+
 - [x] **Stop the browser dock-sync timer when the browser window is gone** [P2] [size:S] - In `src/components/ShellApps/shell-apps.js` (~:1339) `setInterval(syncBrowserDock, 60)` is never cleared: `dockTimer` keeps running (and calling `wfBridge.dock`) after the browser shell window closes or is never docked. Clear or pause the timer on the no-window/no-dock idle path only — keep the 3 s fullscreen re-assert while docked.
   Done when: the timer is cleared (or idles) when the browser window closes / no dock rect applies, proven by a test or a counter probe in the existing `test/shell-listeners.js` style; `npm test` passes; the matching Inbox item is ticked. (Done 2026-11-27: `syncBrowserDock` parks the loop when the window is gone, `closeWindow` clears dockTimer + the same-class 1.5 s stateTimer, new `test/browser-timers.js` in `npm run verify` — 7/7. Discovery: `buildWaterfoxBrowser` is currently uncalled — the live browser is the webview variant, so the leak was dormant; fix keeps the real-engine path correct for when it is re-wired.)
   Source: Inbox item "Stop the browser dock-sync timer…" (2026-11-26 perf lens); handoff note says start here if the owner promotes one.
