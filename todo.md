@@ -41,7 +41,7 @@
 - [x] **Show the Messenger 7 screenshot in README's gallery** [P3] [size:S] - The capture script now includes Messenger 7 and `screenshots/gallery-msnmessenger.png` is committed, but README's gallery table still shows only Windows 95, Windows XP and Mac OS X. Add the Messenger capture with descriptive alt text without changing the existing captures. (Done 2026-11-30: added Messenger 7 to the four-skin gallery with descriptive alt text; all four links verified.)
   Done when: README's gallery includes `screenshots/gallery-msnmessenger.png` with useful alt text, and all four image links resolve.
   Source: README.md gallery table vs `test/capture-gallery.js` and `screenshots/gallery-msnmessenger.png`.
-- [ ] **Correct the completed-foundations skin count** [P3] [size:S] - The `Completed foundations` list in `todo.md` still says all eight skins are registered and names only the original eight; Messenger 7 is also registered. Update that historical summary to name all nine without altering unrelated checklist entries.
+- [x] **Correct the completed-foundations skin count** [P3] [size:S] - The `Completed foundations` list in `todo.md` still says all eight skins are registered and names only the original eight; Messenger 7 is also registered. Update that historical summary to name all nine without altering unrelated checklist entries. (Done 2026-11-30: updated the foundations summary to include Messenger 7 and all nine skins.)
   Done when: the summary lists all nine registered skins, including Messenger 7, and agrees with README's Available operating systems section.
   Source: `todo.md` Completed foundations vs README.md lines 23-33 and `test/phase4-skins.js` manifest count assertion.
 
@@ -93,7 +93,7 @@
 - [x] `permissions.js`: device namespace, UNC, short-name, reserved-name, junction and sensitive-path checks; protected-path levels; pinned executable allowlist.
 - [x] Real desktop mirror across all registered skins with per-skin icon positions and live filesystem update handling.
 - [x] Mac OS X Aqua skin (`desktop.js`, `apps.js`, `finder.js`, `desktop.css`), registered and tested.
-- [x] All eight skins registered: Windows 95, Windows 98, Windows XP, Mac OS 8, Mac OS X, Amiga Workbench, BeOS, TempleOS.
+- [x] All nine skins registered: Windows 95, Windows 98, Windows XP, Mac OS 8, Mac OS X, Amiga Workbench, BeOS, TempleOS and Messenger 7 (experimental).
 - [x] Verification suites: `npm test`, `security-regressions.js`, `phase4-security.js`, `phase4-skins.js`, `mirror-smoke.js`, `capture-gallery.js`.
 - [x] Documentation corrected: current OS list, relative links, accurate API and security descriptions.
 
