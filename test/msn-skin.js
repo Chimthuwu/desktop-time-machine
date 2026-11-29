@@ -38,6 +38,54 @@ app.whenReady().then(async () => {
     assert('msnmessenger is the active skin', info.current === 'msnmessenger', JSON.stringify(info));
     assert('shell app API is exposed', info.hasShell, JSON.stringify(info));
 
+    // Every clickable div in the MSN skin must be reachable and activatable
+    // with the keyboard (contacts, Start menu items and taskbar tasks).
+    const keyboard = await win.webContents.executeJavaScript(`(async () => {
+      const w = document.getElementById('skin-viewport').contentWindow;
+      const doc = w.document;
+      const controls = Array.from(doc.querySelectorAll('.contact[data-open], #menu div[data-open]'));
+      const attrs = controls.map((el) => ({ role: el.getAttribute('role'), tab: el.tabIndex, text: (el.textContent || '').trim().slice(0, 32) }));
+      const seen = [];
+      const listener = (event) => {
+        if (!event.data) return;
+        if (event.data.type === 'dtm:launch-webapp') seen.push('launch:' + event.data.app);
+        if (event.data.type === 'dtm:webapp-focus') seen.push('focus:' + event.data.app);
+      };
+      window.addEventListener('message', listener);
+      doc.querySelector('.contact[data-open="browser"]').dispatchEvent(
+        new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      doc.querySelector('#menu div[data-open="discord"]').dispatchEvent(
+        new w.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+      // A taskbar task is added dynamically by the shell webapp-state message.
+      w.postMessage({ type: 'dtm:webapp-state', app: 'discord', open: true, title: 'Discord' }, '*');
+      await new Promise((r) => setTimeout(r, 250));
+      const task = doc.querySelector('#running .task');
+      if (task) task.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+      const taskAttrs = task ? { role: task.getAttribute('role'), tab: task.tabIndex, text: task.textContent } : null;
+      await new Promise((r) => setTimeout(r, 150));
+      window.removeEventListener('message', listener);
+      return { count: controls.length, attrs, taskAttrs, seen };
+    })()`);
+    assert('MSN contacts and menu items are focusable buttons',
+      keyboard.count >= 6 && keyboard.attrs.every((a) => a.role === 'button' && a.tab === 0),
+      JSON.stringify(keyboard.attrs));
+    assert('a taskbar task is a focusable button',
+      !!keyboard.taskAttrs && keyboard.taskAttrs.role === 'button' && keyboard.taskAttrs.tab === 0,
+      JSON.stringify(keyboard.taskAttrs));
+    assert('Enter activates a contact and a task',
+      keyboard.seen.includes('launch:browser') && keyboard.seen.includes('focus:discord'),
+      JSON.stringify(keyboard.seen));
+    assert('Space activates a Start menu item', keyboard.seen.includes('launch:discord'),
+      JSON.stringify(keyboard.seen));
+
+    // The probes launched real webapps; close them before the chrome checks.
+    await win.webContents.executeJavaScript(`(() => {
+      window.dtmShellApps.close('browser');
+      window.dtmShellApps.close('discord');
+      return true;
+    })()`);
+    await wait(350);
+
     // Discord under MSN gets the msn chrome.
     await win.webContents.executeJavaScript(`window.dtmShellApps.open('discord')`);
     await wait(300);

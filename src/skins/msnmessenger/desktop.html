@@ -43,16 +43,16 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;font:12px Tahoma,Arial
     </div>
     <div id="contact-list">
       <div class="group">Friends (2)</div>
-      <div class="contact" data-open="discord">
+      <div class="contact" data-open="discord" role="button" tabindex="0">
         <span class="glyph">💬</span>
         <span class="name">Discord<div class="sub">Chat rooms and voice</div></span>
       </div>
-      <div class="contact" data-open="browser">
+      <div class="contact" data-open="browser" role="button" tabindex="0">
         <span class="glyph">🌐</span>
         <span class="name">Web Browser<div class="sub">Opens the browser window</div></span>
       </div>
       <div class="group">Tools (1)</div>
-      <div class="contact" data-open="timemachine">
+      <div class="contact" data-open="timemachine" role="button" tabindex="0">
         <span class="glyph">⏳</span>
         <span class="name">Switch Era<div class="sub">Pick another computer</div></span>
       </div>
@@ -61,9 +61,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;font:12px Tahoma,Arial
 </div>
 
 <div id="menu">
-  <div data-open="discord">Open Discord</div>
-  <div data-open="browser">Open Web Browser</div>
-  <div data-open="timemachine">Switch Era (F8)</div>
+  <div data-open="discord" role="button" tabindex="0">Open Discord</div>
+  <div data-open="browser" role="button" tabindex="0">Open Web Browser</div>
+  <div data-open="timemachine" role="button" tabindex="0">Switch Era (F8)</div>
 </div>
 
 <div id="taskbar">
@@ -87,8 +87,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;font:12px Tahoma,Arial
     }
   }
 
+  // Clickable <div>s need button semantics and keyboard activation too.
+  function wireActivation(el, action) {
+    el.addEventListener('click', action);
+    el.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+        event.preventDefault();
+        action();
+      }
+    });
+  }
+
   document.querySelectorAll('[data-open]').forEach((el) => {
-    el.addEventListener('click', () => openApp(el.getAttribute('data-open')));
+    wireActivation(el, () => openApp(el.getAttribute('data-open')));
   });
 
   document.getElementById('start').addEventListener('click', () => {
@@ -111,7 +122,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;font:12px Tahoma,Arial
     if (!t) {
       t = document.createElement('div');
       t.className = 'task';
-      t.addEventListener('click', () => {
+      t.setAttribute('role', 'button');
+      t.tabIndex = 0;
+      wireActivation(t, () => {
         if (window.parent) window.parent.postMessage({ type: 'dtm:webapp-focus', app: d.app }, '*');
       });
       tasks.set(d.app, t);
