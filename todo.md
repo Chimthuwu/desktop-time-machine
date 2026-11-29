@@ -246,6 +246,15 @@ Per-skin *visual* preferences (wallpaper, icon layout, screensaver) are fine; us
   Done when: text fields are escaped before interpolation and a static or unit check asserts the helper is applied.
   Hints: low severity (skins already execute JS), so keep it behaviour-preserving; leave trusted preview URLs and theme colours intact.
 
+- [ ] **Map the app's defenses to the Electron security checklist** [P3] [docs] [size:S]
+  Why: The app already isolates remote guests, validates IPC senders and sets per-skin CSPs, but there is no single place showing which checklist items are satisfied and which are deliberate deviations (e.g. http(s) guest URLs and `'unsafe-inline'` in retro skins).
+  Done when: a short `docs/` note maps each relevant checklist item to its code path and records the accepted deviations with reasons; docs-only change.
+  Hints: Keep it descriptive, not a new policy. `electron/main/webview-security.js`, `electron/main/main.js` and the skin CSP meta tags are the main sources.
+  Source: https://www.electronjs.org/docs/latest/tutorial/security
+  Idea: Use a published checklist as an audit lens, then document the project's concrete deviations instead of silently drifting from the guidance.
+  Licence: MIT (Electron project documentation).
+  Learn: Which hardening rules are already covered by the guest sandbox and IPC guards, and where a written exception is more honest than a risky refactor.
+
 ## Decisions made (review me)
 
 - 2026-11-27: Win95 'The Internet' stale test vs Phase-4 architecture — updated the test to assert the `dtm:launch-webapp(app:browser)` delegation instead of an in-skin `#ie-frame` window (option 1). The delegation is deliberate shipped behaviour; restoring an inline iframe would duplicate the real browser. Checkpoint SHA fd613cd.
