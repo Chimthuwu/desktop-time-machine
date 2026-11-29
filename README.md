@@ -64,7 +64,9 @@ npm test             # Full verification suite (all skins, security, switching)
 npm run verify       # Every verification suite: npm test plus the security,
                      # skin, architecture, apps, desktop, user-fixes, MSN,
                      # keyboard, accessibility, shell-listener, browser-timer,
-                     # window-registry and skin-fallback suites
+                     # window-registry, skin-fallback and mirror-smoke suites
+npm run verify:legacy # the slower green suites kept out of the default chain
+                     # (five-cycle switching + terminal PTY)
 npm run verify:full  # verify plus test:media — the media-player suite has a
                      # known pre-existing hang ("Render frame was disposed"),
                      # so it is kept out of the default chain
@@ -87,13 +89,25 @@ npm run test:shell-listeners # shell-listeners.js
 npm run test:browser-timers  # browser-timers.js
 npm run test:window-registry # window-registry.js
 npm run test:skin-fallback   # skin-fallback.js
-npm run test:terminal-pty    # terminal-pty.js
+npm run test:mirror-smoke    # mirror-smoke.js
+npm run test:five-cycles     # test-five-cycles.js (slow; also part of verify:legacy)
+npm run test:terminal-pty    # terminal-pty.js (also part of verify:legacy)
 npm run test:media           # media-player.js — known hang, not in verify
 
 # Screenshot captures
 npm run capture:desktop      # capture-phase4.js
 npm run capture:fixes        # capture-fixes.js
 npm run capture:user-fixes   # capture-user-fixes.js
+npm run capture:visual-audit # capture-visual-audit.js
+```
+
+Suites kept out of the default chain because they are slow, flaky or environment-dependent:
+
+```powershell
+npm run verify:legacy           # test:five-cycles + test:terminal-pty
+npm run test:five-cycle-switch  # five-cycle-switch.js — flaky (an occasional skin-switch timeout), not in verify
+npm run test:win98-deep         # phase3-win98-deep.js — five real-filesystem checks fail on this host, not in verify
+npm run test:media              # media-player.js — known hang, not in verify
 ```
 
 ### Windows helpers
