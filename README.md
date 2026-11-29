@@ -64,7 +64,8 @@ npm test             # Full verification suite (all skins, security, switching)
 npm run verify       # Every verification suite: npm test plus the security,
                      # skin, architecture, apps, desktop, user-fixes, MSN,
                      # keyboard, accessibility, shell-listener, browser-timer,
-                     # window-registry, skin-fallback and mirror-smoke suites
+                     # webview-hardening, window-registry, skin-fallback and
+                     # mirror-smoke suites
 npm run verify:legacy # the slower green suites kept out of the default chain
                      # (five-cycle switching + terminal PTY)
 npm run verify:full  # verify plus test:media — the media-player suite has a
@@ -77,6 +78,7 @@ Every focused suite is also its own npm script (each one is a step of `npm run v
 
 ```powershell
 npm run test:security        # security-regressions.js + phase4-security.js
+npm run test:webview-hardening # webview-hardening.js (guest sandbox + navigation guards)
 npm run test:skins           # phase4-skins.js
 npm run test:architecture    # shared-computer.js
 npm run test:apps            # shared-apps.js
