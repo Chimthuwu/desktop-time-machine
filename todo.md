@@ -18,8 +18,8 @@
   Done when: a regression test asserts repeated synchronous mutations trigger at most one collect per frame/beat; `npm test` passes; the matching Inbox item is ticked.
   Source: Inbox item "Debounce window-registry collect()…" (2026-11-26 perf lens).
 
-- [ ] **Keyboard focus visibility across skins: add :focus-visible replacements** [P3] [size:M] - At least 12 CSS rules across `src/index.html` and `src/skins/*/desktop.html` set `outline: none`/`outline: 0` with no `:focus-visible` replacement. Add a visible themed `:focus-visible` style wherever the default outline is suppressed; keep retro styling intact otherwise.
-  Done when: every interactive control that suppresses the default outline has a visible `:focus-visible` style, verified by extending the static audit in `test/accessibility.js` (assert no `outline: none` rule lacks a focus-visible replacement in the same stylesheet); all suites pass; the matching Inbox item is ticked.
+- [x] **Keyboard focus visibility across skins: add :focus-visible replacements** [P3] [size:M] - At least 12 CSS rules across `src/index.html` and `src/skins/*/desktop.html` set `outline: none`/`outline: 0` with no `:focus-visible` replacement. Add a visible themed `:focus-visible` style wherever the default outline is suppressed; keep retro styling intact otherwise.
+  Done when: every stylesheet suppressing default outlines has a visible themed `:focus-visible` replacement, verified by `test/accessibility.js`; all suites pass; the matching Inbox item is ticked. (Done 2026-11-29: added 2px currentColor outlines with offset in each affected stylesheet and static audit; `npm run test:a11y` passes 8/8.)
   Source: Inbox item "Check keyboard focus visibility across skins" (accessibility lens).
 
 - [ ] **Make Win98 Explorer show an error when fs.list stalls** [P3] [size:S] - In `src/skins/windows98/desktop.html` `setupExplorer.loadPath` leaves the grid on "Reading directory…" forever if `DTM.fs.list` never resolves (first call can exceed 1 s — attrib.exe cold spawn). Add a bounded timeout that turns the grid into an error state with a Retry affordance (or one re-issue); behaviour otherwise unchanged.

@@ -43,6 +43,31 @@ function staticChecks() {
   ];
   const missing = requiredLabels.filter((label) => !win98.includes(`aria-label="${label}"`));
   assert('Win98 unpaired controls have accessible names', missing.length === 0, missing.join(', '));
+
+  const focusGaps = [];
+  const focusedFiles = sourceFiles(path.join(ROOT, 'src')).filter((file) =>
+    file === path.join(ROOT, 'src', 'index.html') ||
+    (path.basename(file) === 'desktop.html' && path.basename(path.dirname(file)) !== 'shared'));
+  for (const file of focusedFiles) {
+    const lower = fs.readFileSync(file, 'utf8').toLowerCase();
+    let styleStart = lower.indexOf('<style');
+    let styleIndex = 0;
+    while (styleStart !== -1) {
+      const contentStart = lower.indexOf('>', styleStart) + 1;
+      const styleEnd = lower.indexOf('</style>', contentStart);
+      if (contentStart === 0 || styleEnd === -1) break;
+      styleIndex++;
+      const css = lower.slice(contentStart, styleEnd).replaceAll(' ', '');
+      const suppressesOutline = css.includes('outline:none') || css.includes('outline:0');
+      const visibleReplacement = css.includes(':focus-visible') && css.includes('outline:2pxsolidcurrentcolor');
+      if (suppressesOutline && !visibleReplacement) {
+        focusGaps.push(`${path.relative(ROOT, file)} style ${styleIndex}`);
+      }
+      styleStart = lower.indexOf('<style', styleEnd + 8);
+    }
+  }
+  assert('every stylesheet suppressing default outlines has a visible focus-visible replacement',
+    focusGaps.length === 0, focusGaps.join(', '));
 }
 
 app.whenReady().then(async () => {
