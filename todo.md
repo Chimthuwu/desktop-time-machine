@@ -38,9 +38,12 @@
   Done when: README's Commands section covers `npm run verify` and every focused suite script in package.json, and the Documentation section links PHASE_4_REPORT.md; docs-only change.
   Source: README vs package.json scripts and root file list (gap found this run).
 
-- [ ] **Capture a Messenger 7 gallery screenshot and show it in README** [P3] [size:M] - `test/capture-gallery.js` captures only win95/winxp/macosx and README's gallery table shows those three; the new Messenger 7 skin (README lists it, 2026-11-25) has no screenshot. Extend `capture-gallery.js` with a Messenger 7 capture (contact-list window, toggle state optional) and embed it near the README gallery table.
-  Done when: `npm run screenshots` produces the Messenger 7 capture from the real app, the file is committed under `screenshots/`, and README embeds it; no other gallery captures change.
-  Source: README gallery section vs test/capture-gallery.js skin list (gap found this run).
+- [ ] **Show the Messenger 7 screenshot in README's gallery** [P3] [size:S] - The capture script now includes Messenger 7 and `screenshots/gallery-msnmessenger.png` is committed, but README's gallery table still shows only Windows 95, Windows XP and Mac OS X. Add the Messenger capture with descriptive alt text without changing the existing captures.
+  Done when: README's gallery includes `screenshots/gallery-msnmessenger.png` with useful alt text, and all four image links resolve.
+  Source: README.md gallery table vs `test/capture-gallery.js` and `screenshots/gallery-msnmessenger.png`.
+- [ ] **Correct the completed-foundations skin count** [P3] [size:S] - The `Completed foundations` list in `todo.md` still says all eight skins are registered and names only the original eight; Messenger 7 is also registered. Update that historical summary to name all nine without altering unrelated checklist entries.
+  Done when: the summary lists all nine registered skins, including Messenger 7, and agrees with README's Available operating systems section.
+  Source: `todo.md` Completed foundations vs README.md lines 23-33 and `test/phase4-skins.js` manifest count assertion.
 
 - [x] **Gate the ShellApps control-message listener by event.source** [P2] [size:S] - In `src/components/ShellApps/shell-apps.js` (~:1715) the `window.addEventListener('message')` handler accepts `dtm:launch-webapp`, `dtm:webapp-park/focus/close` and the safari messages from ANY frame — guest webview content can reach it via `window.top`. Copy the trusted-source pattern already used in `window-registry.js:178` (`event.source === window || event.source === viewport.contentWindow`); accept only the shell window itself and the skin iframe. (Done 2026-11-29: added the guard; `test/shell-listeners.js` now proves a foreign source is ignored while the skin iframe lands — 10/10 pass.)
   Done when: a test in the `test/shell-listeners.js` style asserts a message from a foreign source is ignored while messages from the shell/iframe still land; `npm run test:shell-listeners` passes.
