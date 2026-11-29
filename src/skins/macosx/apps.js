@@ -18,6 +18,7 @@
   let safariSyncTimer = null;
   let safariSyncQueued = false;
   let safariSyncOnMove = null;
+  let safariStyleObserver = null;
 
   function safariContentRect(entry) {
     const area = entry.body.querySelector('.safari-start');
@@ -53,6 +54,19 @@
     };
     document.addEventListener('pointermove', safariSyncOnMove, true);
     document.addEventListener('pointerdown', safariSyncOnMove, true);
+    // Windows can also be moved programmatically (focus, restore, tests), so
+    // observe their style/class attributes instead of relying on pointers.
+    if (!safariStyleObserver && typeof MutationObserver === 'function') {
+      safariStyleObserver = new MutationObserver((records) => {
+        if (records.some((r) => r.target && r.target.closest && r.target.closest('.window[data-app="safari"]'))) scheduleSafariSync();
+      });
+    }
+    if (safariStyleObserver) {
+      safariEntries.forEach((entry) => {
+        const winEl = entry.win || (entry.body && entry.body.closest('.window'));
+        if (winEl) safariStyleObserver.observe(winEl, { attributes: true, attributeFilter: ['style', 'class'] });
+      });
+    }
   }
 
   function safariAction(entry, action, data) {
@@ -102,6 +116,7 @@
         document.removeEventListener('pointerdown', safariSyncOnMove, true);
         safariSyncOnMove = null;
       }
+      if (safariStyleObserver) { safariStyleObserver.disconnect(); safariStyleObserver = null; }
     }
   }
 
@@ -323,6 +338,10 @@
     entry.safariWindowId = 'sw' + (++safariSeq);
     entry.safariActive = false;
     safariEntries.set(entry.safariWindowId, entry);
+    if (safariStyleObserver) {
+      const winEl = entry.win || (entry.body && entry.body.closest('.window'));
+      if (winEl) safariStyleObserver.observe(winEl, { attributes: true, attributeFilter: ['style', 'class'] });
+    }
     function activate() {
       entry.safariActive = true;
       ensureSafariGeometryListener();
