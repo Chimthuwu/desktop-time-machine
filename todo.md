@@ -54,7 +54,7 @@
   Done when: every clickable non-button element in the MSN skin is reachable and activatable by keyboard; a static check in `test/accessibility.js` or `test/msn-skin.js` asserts it; `npm run test:msn` and `npm run test:a11y` pass.
   Source: code audit 2026-11-29 (MSN skin is all interactive divs).
 
-- [ ] **Regression-test the stale active-skin fallback** [P2] [size:S] - `src/core/skin-manager/skin-manager.js` (~:183-191) validates the remembered `localStorage.dtm_active_skin` and falls back to Windows 95 with a console warning when the stored id is not loadable — no test covers it. Add a check (extend `test/phase4-skins.js` or a small new suite): set a bogus skin id, re-init the SkinManager, assert windows95 loads.
+- [x] **Regression-test the stale active-skin fallback** [P2] [size:S] - `src/core/skin-manager/skin-manager.js` (~:183-191) validates the remembered `localStorage.dtm_active_skin` and falls back to Windows 95 with a console warning when the stored id is not loadable — no test covers it. Add a check (extend `test/phase4-skins.js` or a small new suite): set a bogus skin id, re-init the SkinManager, assert windows95 loads. (Done 2026-11-29: new `test/skin-fallback.js` (5/5) sets a bogus id + a valid id, re-inits the manager and asserts the fallback/keep; wired as `test:skin-fallback` into `npm run verify`.)
   Done when: a test sets `dtm_active_skin` to a non-registered id and asserts the fallback skin is windows95; the suite is wired into `npm run verify`; green.
   Source: code audit 2026-11-29 (guard exists, untested).
 

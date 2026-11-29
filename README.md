@@ -63,8 +63,8 @@ npm start            # Launch the Electron application
 npm test             # Full verification suite (all skins, security, switching)
 npm run verify       # Every verification suite: npm test plus the security,
                      # skin, architecture, apps, desktop, user-fixes, MSN,
-                     # keyboard, accessibility, shell-listener and
-                     # browser-timer suites
+                     # keyboard, accessibility, shell-listener, browser-timer,
+                     # window-registry and skin-fallback suites
 npm run verify:full  # verify plus test:media — the media-player suite has a
                      # known pre-existing hang ("Render frame was disposed"),
                      # so it is kept out of the default chain
@@ -86,6 +86,7 @@ npm run test:a11y            # accessibility.js
 npm run test:shell-listeners # shell-listeners.js
 npm run test:browser-timers  # browser-timers.js
 npm run test:window-registry # window-registry.js
+npm run test:skin-fallback   # skin-fallback.js
 npm run test:terminal-pty    # terminal-pty.js
 npm run test:media           # media-player.js — known hang, not in verify
 
