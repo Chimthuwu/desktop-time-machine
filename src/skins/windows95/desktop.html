@@ -812,7 +812,7 @@ const apps={
     </div>
     <div class="explorer-address">
       <span>Address:</span>
-      <input type="text" id="exp-path" value="">
+      <input type="text" id="exp-path" aria-label="Folder address" value="">
       <button class="win95-button" id="exp-go">Go</button>
     </div>
     <div class="explorer-grid"></div>
@@ -843,7 +843,7 @@ const apps={
   <div class="menu-row"><span>File</span><span>Edit</span><span>View</span><span>Help</span></div>
   <div class="term-screen" id="termScreen">
     <div id="termLog"></div>
-    <div class="term-line"><span id="termPrompt">C:\\&gt;</span><input class="term-in" id="termInput" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="term-line"><span id="termPrompt">C:\\&gt;</span><input class="term-in" id="termInput" aria-label="Command input" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   </div>`},
 
  discord:{title:'Discord',icon:'💬',iconSrc:'../shared/icons/win95/discord.ico',width:900,height:600,body:()=>`
@@ -876,7 +876,7 @@ const apps={
           <div class="wp-monitor-base"></div>
         </div>
         <div class="wp-controls">
-          <select id="wallpaperSelect" size="9">${wallpaperOptions(currentWallpaper())}</select>
+          <select id="wallpaperSelect" aria-label="Wallpaper" size="9">${wallpaperOptions(currentWallpaper())}</select>
           <div class="wp-mode">
             <label for="wallpaperMode">Display:</label>
             <select id="wallpaperMode">${wallpaperModeOptions(currentWallpaperMode(currentWallpaper()))}</select>
@@ -891,10 +891,10 @@ const apps={
     </div>
     <div class="display-panel" data-panel="screensaver" style="display:none;">
       <div style="font-weight:bold;margin-bottom:10px;">Screen Saver</div>
-      <select id="ssSelect" style="width:100%;font-family:Tahoma;font-size:12px;">${screensaverOptions(ssSettings().type || 'mystify')}</select>
+      <select id="ssSelect" aria-label="Screen saver" style="width:100%;font-family:Tahoma;font-size:12px;">${screensaverOptions(ssSettings().type || 'mystify')}</select>
       <div style="display:flex;align-items:center;gap:5px;margin:10px 0;">
         <span>Wait:</span>
-        <input type="number" id="ssWait" value="${Number(ssSettings().wait) || 1}" min="0" style="width:44px;border:2px inset #fff;">
+        <input type="number" id="ssWait" aria-label="Screen saver wait in minutes" value="${Number(ssSettings().wait) || 1}" min="0" style="width:44px;border:2px inset #fff;">
         <span>minutes</span>
       </div>
       <div style="display:flex;align-items:center;gap:5px;">

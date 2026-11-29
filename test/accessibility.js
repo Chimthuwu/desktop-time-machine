@@ -68,6 +68,54 @@ function staticChecks() {
   }
   assert('every stylesheet suppressing default outlines has a visible focus-visible replacement',
     focusGaps.length === 0, focusGaps.join(', '));
+
+  const nameGaps = controlNameGaps();
+  assert('every control in every skin has an accessible name',
+    nameGaps.length === 0, nameGaps.slice(0, 20).join(', '));
+}
+
+/** Every desktop.html for the registered skins, as {name, html}. */
+function skinDocuments() {
+  const dir = path.join(ROOT, 'src/skins');
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const file = path.join(dir, entry.name, 'desktop.html');
+    if (fs.existsSync(file)) out.push({ name: path.relative(ROOT, file), html: fs.readFileSync(file, 'utf8') });
+  }
+  return out;
+}
+
+/**
+ * Accessible names for every control in every skin, via a text scan.
+ *
+ * Most skin controls are generated from JS template strings, so a DOM parse of
+ * the source would miss them; scanning the raw text catches all of them.
+ * Buttons need visible text or an aria-label/title; inputs and selects need an
+ * aria-label, a for-linked label or a wrapping label.
+ */
+function controlNameGaps() {
+  const gaps = [];
+  for (const { name, html } of skinDocuments()) {
+    for (const m of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
+      const attrs = m[1];
+      const text = m[2].replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+      const named = /\baria-label\s*=/.test(attrs) || /\baria-labelledby\s*=/.test(attrs) || /\btitle\s*=/.test(attrs);
+      if (!named && text === '') gaps.push(`${name} button`);
+    }
+    for (const m of html.matchAll(/<(input|select)\b([^>]*)>/g)) {
+      const tag = m[1];
+      const attrs = m[2];
+      const at = m.index;
+      if (/\baria-label\s*=/.test(attrs) || /\baria-labelledby\s*=/.test(attrs)) continue;
+      const idMatch = attrs.match(/\bid\s*=\s*["']([^"']+)["']/);
+      if (idMatch && new RegExp('for\\s*=\\s*["\']' + idMatch[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '["\']').test(html)) continue;
+      const before = html.slice(0, at);
+      if (before.lastIndexOf('<label') > before.lastIndexOf('</label>')) continue;
+      gaps.push(`${name} ${tag}`);
+    }
+  }
+  return gaps;
 }
 
 app.whenReady().then(async () => {
@@ -80,6 +128,7 @@ app.whenReady().then(async () => {
     staticChecks();
     await win.loadFile(path.join(ROOT, 'src/index.html'));
     await wait(1500);
+
 
     const viewportTitle = await win.webContents.executeJavaScript(
       `document.querySelector('#skin-viewport')?.getAttribute('title') || ''`);

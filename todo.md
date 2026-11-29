@@ -62,7 +62,7 @@
   Done when: every file in `test/` is reachable from a documented npm script, README's Commands section says how to run it, and `npm run verify` still completes on this machine.
   Source: package.json scripts vs `ls test/` (gap found 2026-11-29).
 
-- [ ] **Extend the static accessibility audit to accessible names in all skins** [P3] [size:M] - `test/accessibility.js` checks iframes, the startup overlay and Win98 labels only; the other eight skins (~90 buttons, ~30 inputs/selects across them) are unchecked. Add a static check across `src/skins/*/desktop.html`: every `<button>` has non-empty text or an aria-label; every `<input>`/`<select>` has a label/aria-label. Fix violations with `aria-label` only (do not restructure retro markup).
+- [x] **Extend the static accessibility audit to accessible names in all skins** [P3] [size:M] - `test/accessibility.js` checks iframes, the startup overlay and Win98 labels only; the other eight skins (~90 buttons, ~30 inputs/selects across them) are unchecked. Add a static check across `src/skins/*/desktop.html`: every `<button>` has non-empty text or an aria-label; every `<input>`/`<select>` has a label/aria-label. Fix violations with `aria-label` only (do not restructure retro markup). (Done 2026-11-29: added a text-scan `controlNameGaps()` (a DOM parse misses controls generated from JS template strings); fixed 22 gaps — 9 Win98 paint colour swatches + Outlook Subject + 6 selects, and 5 Win95 controls (Explorer path, terminal input, wallpaper/screensaver selects, ssWait). `npm run test:a11y` 9/9.)
   Done when: the audit runs over all skins and passes after fixes; `npm run test:a11y` green.
   Source: test/accessibility.js scope vs the skin files (gap found 2026-11-29).
 
