@@ -37,10 +37,11 @@ All skins share the same host filesystem, user files, desktop content, applicati
            |                                                     |
 +-----------------------------+               +-----------------------------+
  | One active skin in iframe   |               | Electron main process       |
- | (eight are registered):     |               | - Validated IPC handlers    |
+ | (nine are registered):      |               | - Validated IPC handlers    |
  | Windows 95 / 98 / XP        |               | - Real filesystem/Windows   |
  | Mac OS 8 / Mac OS X         |               | - Browser engine + webviews |
  | Amiga / BeOS / TempleOS     |               | - Least-privilege permissions|
+ | Messenger 7 (experimental)  |               |                             |
 +-----------------------------+               +-----------------------------+
 ```
 

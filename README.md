@@ -71,20 +71,34 @@ npm run verify:full  # verify plus test:media — the media-player suite has a
 npm run screenshots  # Regenerate the gallery screenshots
 ```
 
-Additional focused suites can be run directly:
+Every focused suite is also its own npm script (each one is a step of `npm run verify`, except the media suite):
 
 ```powershell
-npx electron test/security-regressions.js
-npx electron test/phase4-security.js
-npx electron test/phase4-skins.js
-npx electron test/mirror-smoke.js
-npx electron test/msn-skin.js
-npx electron test/file-keyboard.js
-npx electron test/accessibility.js
-npx electron test/shell-listeners.js
-npx electron test/browser-timers.js
-npx electron test/media-player.js   # known hang, not part of npm run verify
+npm run test:security        # security-regressions.js + phase4-security.js
+npm run test:skins           # phase4-skins.js
+npm run test:architecture    # shared-computer.js
+npm run test:apps            # shared-apps.js
+npm run test:desktop         # phase4-desktop.js
+npm run test:user-fixes      # user-fixes.js
+npm run test:msn             # msn-skin.js
+npm run test:keys            # file-keyboard.js
+npm run test:a11y            # accessibility.js
+npm run test:shell-listeners # shell-listeners.js
+npm run test:browser-timers  # browser-timers.js
+npm run test:window-registry # window-registry.js
+npm run test:terminal-pty    # terminal-pty.js
+npm run test:media           # media-player.js — known hang, not in verify
+
+# Screenshot captures
+npm run capture:desktop      # capture-phase4.js
+npm run capture:fixes        # capture-fixes.js
+npm run capture:user-fixes   # capture-user-fixes.js
 ```
+
+### Windows helpers
+
+- `launch-dtm.bat` — double-click launcher that runs Electron against this folder with no console window left open.
+- `create-shortcut.ps1` — creates (or refreshes) a "Desktop Time Machine" shortcut on the real Windows desktop pointing straight at `node_modules\electron\dist\electron.exe`, with the app icon and description. Run it once after `npm install`.
 
 ### Browser development mode
 
@@ -112,7 +126,7 @@ resources/
 |---|---|
 | Open Era Switcher | <kbd>F8</kbd> (also <kbd>Ctrl+Shift+T</kbd> in skins that forward it) |
 | Switch era from inside a skin | Double-click the ⏳ Time Machine icon or use its Start-menu entry |
-| Toggle fullscreen | <kbd>Ctrl+F5</kbd>, or double-click the taskbar tray/clock |
+| Toggle fullscreen | <kbd>F5</kbd> or <kbd>Ctrl+F5</kbd>, or double-click the taskbar tray/clock |
 | Window shading (Mac OS 8) | Double-click the window title bar |
 | Safe exit to Windows | Start menu → Shut Down → Turn Off |
 
@@ -141,4 +155,4 @@ Filesystem access is **real host access**, not a sandboxed virtual disk. Treat s
 - [Skin SDK](docs/SKIN_SDK.md)
 - [Skin manifest specification](docs/SKIN_MANIFEST_SPEC.md)
 - [LLM skin generation guide](docs/LLM_SKIN_GENERATION.md)
-- [Phase 2 report](PHASE_2_REPORT.md) · [Phase 3 report](PHASE_3_REPORT.md)
+- [Phase 2 report](PHASE_2_REPORT.md) · [Phase 3 report](PHASE_3_REPORT.md) · [Phase 4 report](PHASE_4_REPORT.md)

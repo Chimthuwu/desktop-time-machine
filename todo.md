@@ -30,11 +30,11 @@
   Done when: syncs are event-driven with a fallback beat, visual behaviour unchanged (tab/rect updates still land), `npm test` passes; the matching Inbox item is ticked.
   Source: Inbox item "Event-drive the Mac OS X Safari shell sync" (2026-11-26 perf lens).
 
-- [ ] **Update the stale skin list in docs/ARCHITECTURE.md** [P3] [size:S] - The diagram at `docs/ARCHITECTURE.md` ~:40 says "(eight are registered)" and lists seven; nine skins are registered now (Messenger 7 missing). Update the count and the list.
+- [x] **Update the stale skin list in docs/ARCHITECTURE.md** [P3] [size:S] - The diagram at `docs/ARCHITECTURE.md` ~:40 says "(eight are registered)" and lists seven; nine skins are registered now (Messenger 7 missing). Update the count and the list. (Done 2026-11-29: count now "nine are registered" and Messenger 7 added to the list.)
   Done when: ARCHITECTURE.md names all nine registered skins and matches README's "Available operating systems" list; docs-only change, no code touched.
   Source: README "All nine skins are registered" vs docs/ARCHITECTURE.md:40 (gap found this run).
 
-- [ ] **README: document npm run verify, the focused suites, and the Phase 4 report link** [P3] [size:S] - README "Commands" lists only `npm test` / `npm run screenshots` plus four focused suites, but package.json has `verify`, `test:msn`, `test:keys`, `test:a11y`, `test:shell-listeners`, `test:user-fixes`, etc.; and the Documentation section links Phase 2/3 reports but not the existing `PHASE_4_REPORT.md`.
+- [x] **README: document npm run verify, the focused suites, and the Phase 4 report link** [P3] [size:S] - README "Commands" lists only `npm test` / `npm run screenshots` plus four focused suites, but package.json has `verify`, `test:msn`, `test:keys`, `test:a11y`, `test:shell-listeners`, `test:user-fixes`, etc.; and the Documentation section links Phase 2/3 reports but not the existing `PHASE_4_REPORT.md`. (Done 2026-11-29: Commands now lists every focused suite npm script + capture scripts; Documentation links Phase 4 report.)
   Done when: README's Commands section covers `npm run verify` and every focused suite script in package.json, and the Documentation section links PHASE_4_REPORT.md; docs-only change.
   Source: README vs package.json scripts and root file list (gap found this run).
 
@@ -66,11 +66,11 @@
   Done when: the audit runs over all skins and passes after fixes; `npm run test:a11y` green.
   Source: test/accessibility.js scope vs the skin files (gap found 2026-11-29).
 
-- [ ] **Align the fullscreen shortcut docs with the code** [P3] [size:S] - README's Shortcuts table says `Ctrl+F5`, but `src/components/SkinSwitcher/switcher.js` (~:62) binds bare `F5` only (and suppresses page reload). Recommended: accept both `F5` and `Ctrl+F5` in switcher.js so the documented alias works, and note in the README row that bare `F5` also toggles.
+- [x] **Align the fullscreen shortcut docs with the code** [P3] [size:S] - README's Shortcuts table says `Ctrl+F5`, but `src/components/SkinSwitcher/switcher.js` (~:62) binds bare `F5` only (and suppresses page reload). Recommended: accept both `F5` and `Ctrl+F5` in switcher.js so the documented alias works, and note in the README row that bare `F5` also toggles. (Done 2026-11-29: handler already fires on both `F5` and `Ctrl+F5` (no modifier check); comment made explicit and README row now shows both.)
   Done when: F5 and Ctrl+F5 both toggle fullscreen, README's row matches the behaviour, and `npm test` passes.
   Source: README Shortcuts table vs switcher.js:62 (mismatch found 2026-11-29).
 
-- [ ] **README: document the repo helper scripts** [P3] [size:S] - README's Setup section never mentions `launch-dtm.bat` (no-console-window launcher) or `create-shortcut.ps1` (creates the real-desktop "Desktop Time Machine" shortcut). Add a short "Windows helpers" subsection under Setup describing both.
+- [x] **README: document the repo helper scripts** [P3] [size:S] - README's Setup section never mentions `launch-dtm.bat` (no-console-window launcher) or `create-shortcut.ps1` (creates the real-desktop "Desktop Time Machine" shortcut). Add a short "Windows helpers" subsection under Setup describing both. (Done 2026-11-29: "Windows helpers" subsection added under Setup.)
   Done when: README mentions both scripts with what they do; docs-only change, no code touched.
   Source: root file list vs README Setup section (gap found 2026-11-29).
 
