@@ -226,6 +226,12 @@ Per-skin *visual* preferences (wallpaper, icon layout, screensaver) are fine; us
   Hints: EventEmitter fakes are enough — no real webview or network needed. `test/run-electron.js` supplies the harness.
   Source: discovery (security lens), 2026-11-30.
 
+- [ ] **Show the user's real open host windows inside the Desktop Time Machine taskbar (per-skin era)** [P2] [feature] [size:XL]
+  Why: Requested by the user 2026-11-30. Applications the user has open on the real Windows desktop should appear in the Desktop Time Machine's taskbar/dock inside the active skin, and launching one must open it *within the container* styled as that era — not as a bare host window escaping the illusion. Partial precedent exists: the Mac OS X Dock already parks/opens shell windows with retro counterparts (Discord, Notepad, Calculator, Paint — see Phase 4 focus), but this must cover ALL open host windows, in every skin's taskbar.
+  Done when: every open host application window is listed in the active skin's taskbar/dock (live: opens, closes and renames are reflected); clicking an entry opens it inside the container with that era's window chrome; other registered skins (Win95/98/XP, Mac OS 8, Amiga, BeOS, TempleOS, MSN) get the same behaviour; a regression test covers the taskbar listing.
+  Hints: `src/components/ShellApps/shell-apps.js` (openWindow/chromeFlavor) and `src/components/WindowTracking/window-registry.js` already collect host windows; extend rather than duplicate. Respect the out-of-scope list — no virtual desktops or per-OS filesystems.
+  Source: user request 2026-11-30 ("windows show inside the Desktop Time Machine in the task bar… they'll open within the container of that era").
+
 - [ ] **Validate URLs in the browser-mode `openExternalUrl` mock** [P3] [security] [size:S]
   Why: `src/core/desktop-engine/engine.js:589` calls `window.open(url, '_blank')` with no scheme check, unlike the Electron preload path which rejects `file:`/`javascript:`/`data:` URLs. Browser-development mode can therefore open arbitrary schemes from a skin.
   Done when: the mock rejects non-http(s) URLs with a clear error and a regression test asserts both accepted and rejected schemes.
